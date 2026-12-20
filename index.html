@@ -381,6 +381,26 @@ function openWA(url) {
   try { w = window.open(url, '_blank'); } catch(e) {}
   if (!w) location.href = url;
 }
+
+// Kirim otomatis ke WA admin lewat Supabase Edge Function "notify-wa".
+// Jika belum aktif/gagal, jatuh kembali ke membuka WhatsApp (wa.me).
+async function sendAutoWA(text) {
+  try {
+    const r = await fetch(SUPA_URL + '/functions/v1/notify-wa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY },
+      body: JSON.stringify({ message: text })
+    });
+    return r.ok;
+  } catch (e) { return false; }
+}
+// Ubah menjadi true setelah fungsi notify-wa di Supabase aktif
+const AUTO_WA = false;
+async function notifyWA(num, text) {
+  if (!AUTO_WA) { openWA(waBase(num) + '?text=' + encodeURIComponent(text)); return; }
+  const ok = await sendAutoWA(text);
+  if (!ok) openWA(waBase(num) + '?text=' + encodeURIComponent(text));
+}
 async function doLogin() {
   const ph = document.getElementById('lPhone').value.trim();
   const pin = String(document.getElementById('lPin').value);
@@ -881,7 +901,7 @@ function checkout() {
     localStorage.setItem('wmd_orders_v1', JSON.stringify(allOrders)); scheduleCloudPush();
   } catch(e) {}
 
-  openWA(waBase(s.waNum)+'?text='+encodeURIComponent(msg));
+  notifyWA(s.waNum,(msg));
   cart = {};
   useWalletPay = false;
   alert('✅ Pesanan terkirim!\nNo. Pesanan: #'+ordId+(cb>0?'\n🎁 Cashback +'+fmt(cb):''));
@@ -1005,7 +1025,7 @@ function doWithdraw(isFull) {
     localStorage.setItem('wmd_wd_v1', JSON.stringify(allWd)); scheduleCloudPush();
   } catch(e) {}
   const msg = `💸 *PENGAJUAN PENARIKAN*\n\n👤 ${u.name}\n📞 ${u.phone}\n💰 Jumlah: ${fmt(amt)}${isFull?' (SEMUA)':''}\n💳 Metode: ${methods[selWdMethod]}\n📋 ID: #${id}\n\nMohon konfirmasi pencairan.`;
-  openWA(waBase(s.waNum)+'?text='+encodeURIComponent(msg));
+  notifyWA(s.waNum,(msg));
   closeModal();
   alert('✅ Pengajuan terkirim!\nMenunggu konfirmasi admin.');
   goPage('wallet');
@@ -1114,7 +1134,7 @@ function doPpob() {
   const rec={ id, dest:lbl, destNum:num, destName:p.name, amount:p.price, fee:0, status:'proses', date:today() };
   updU(uu => { uu.cbBalance=(uu.cbBalance||0)-p.price; if (!uu.tfHistory) uu.tfHistory=[]; uu.tfHistory.unshift(rec); });
   try { const a=JSON.parse(localStorage.getItem('wmd_tf_v1')||'[]'); a.unshift({...rec, cust:u.name, phone:u.phone}); localStorage.setItem('wmd_tf_v1', JSON.stringify(a)); scheduleCloudPush(); } catch(e) {}
-  openWA(waBase(s.waNum)+'?text='+encodeURIComponent(`📱 *PEMBELIAN ${lbl.toUpperCase()}*\n\n👤 ${u.name}\n📞 ${u.phone}\nNomor: ${num}\nProduk: ${p.name}\n💰 ${fmt(p.price)}`));
+  notifyWA(s.waNum,(`📱 *PEMBELIAN ${lbl.toUpperCase()}*\n\n👤 ${u.name}\n📞 ${u.phone}\nNomor: ${num}\nProduk: ${p.name}\n💰 ${fmt(p.price)}`));
   closeModal(); alert('✅ Pesanan diproses!'); goPage('wallet');
 }
 function selTf(m, el) {
@@ -1143,7 +1163,7 @@ function doTransfer() {
     localStorage.setItem('wmd_tf_v1', JSON.stringify(allTf)); scheduleCloudPush();
   } catch(e) {}
   const msg = `↗️ *PENGAJUAN TRANSFER*\n\n👤 ${u.name}\n📞 ${u.phone}\n\nTujuan: ${destNames[selTfMethod]}\nNo. Rek: ${num}\nA.n.: ${name}\n💰 Jumlah: ${fmt(amt)}\n💳 Biaya: ${fmt(TF_FEE)}\n📋 ID: #${id}\n\nMohon konfirmasi.`;
-  openWA(waBase(s.waNum)+'?text='+encodeURIComponent(msg));
+  notifyWA(s.waNum,(msg));
   closeModal();
   alert('✅ Transfer dalam proses!');
   goPage('wallet');
@@ -1214,7 +1234,7 @@ function doPawn() {
     localStorage.setItem('wmd_pawn_v1', JSON.stringify(allPawn)); scheduleCloudPush();
   } catch(e) {}
   const msg = `🏷️ *PENGAJUAN ${selPawType==='gadai'?'GADAI':'TITIP JUAL'}*\n\n👤 ${u.name}\n📞 ${u.phone}\n\nBarang: ${item}\nKondisi: ${cond}\nEst. nilai: ${fmt(est)}\n📋 ID: #${id}\n\nMohon di-review.`;
-  openWA(waBase(s.waNum)+'?text='+encodeURIComponent(msg));
+  notifyWA(s.waNum,(msg));
   closeModal();
   alert('✅ Pengajuan terkirim!\nMenunggu review admin.');
   goPage('wallet');
@@ -1320,8 +1340,7 @@ function renderGallery() {
 
 function hubungiPenjual(phone, item, seller) {
   const s = loadSets();
-  openWA(waBase(s.waNum)+'?text='+
-    encodeURIComponent('Halo, saya tertarik dengan barang titip jual: *'+item+'* dari '+seller+'. Apakah masih tersedia?'));
+  notifyWA(s.waNum,('Halo, saya tertarik dengan barang titip jual: *'+item+'* dari '+seller+'. Apakah masih tersedia?'));
 }
 
 function closeModal() { document.getElementById('modal').classList.remove('on'); }
@@ -1588,6 +1607,6 @@ async function initCloudSync() {
 }
 
 </script>
-<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V9-WA2</div>
+<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V10-WA-MANUAL</div>
 </body>
 </html>

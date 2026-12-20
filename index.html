@@ -222,7 +222,7 @@ button{cursor:pointer;font-family:inherit;border:none;}
     <div class="brand">
       <div class="brand-ico" id="adminTrigger" onclick="handleAdminTap()" style="cursor:pointer;">🏪</div>
       <h1>Warung Mang Deden</h1>
-      <p>Sembako · Dompet · Gadai · Transfer</p>
+      <p>Sembako · Dompet · Jual Barang · Transfer</p>
     </div>
     <div class="tabs">
       <button class="tab on" onclick="aTab('login',this)">Masuk</button>
@@ -491,7 +491,7 @@ function renderHome() {
         </div>
         <div class="qs-i" data-c="4" onclick="openPawn()">
           <div class="ico-wrap">🏷️</div>
-          <div class="qs-lbl">Gadai/Jual</div>
+          <div class="qs-lbl">Jual Barang</div>
         </div>
         <div class="qs-i" data-c="5" onclick="openPpob()">
           <div class="ico-wrap">📱</div>
@@ -667,7 +667,7 @@ function renderWallet() {
         <button class="wa-btn" onclick="openWithdraw()"><span>💸</span>Tarik</button>
         <button class="wa-btn" onclick="openSaving()"><span>🏦</span>Nabung</button>
         <button class="wa-btn" onclick="openTransfer()"><span>↗️</span>Transfer</button>
-        <button class="wa-btn" onclick="openPawn()"><span>🏷️</span>Gadai</button>
+        <button class="wa-btn" onclick="openPawn()"><span>🏷️</span>Jual</button>
         <button class="wa-btn" onclick="openPpob()"><span>📱</span>Pulsa</button>
       </div>
     </div>
@@ -680,8 +680,8 @@ function renderWallet() {
       </div>
     </div>
     <div class="card">
-      <div class="card-t">🏷️ Gadai / Jual Saya</div>
-      ${(u.pawnItems||[]).length === 0 ? '<div class="empty"><span>📦</span>Belum ada barang gadai/jual<br><button class="btn-prim" style="margin-top:10px;max-width:220px;" onclick="openPawn()">+ Ajukan Sekarang</button></div>' :
+      <div class="card-t">🏷️ Jual Barang Saya</div>
+      ${(u.pawnItems||[]).length === 0 ? '<div class="empty"><span>📦</span>Belum ada barang yang dijual<br><button class="btn-prim" style="margin-top:10px;max-width:220px;" onclick="openPawn()">+ Ajukan Sekarang</button></div>' :
         (u.pawnItems||[]).map(p => `
           <div class="pawn-item ${p.status}">
             <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;">
@@ -924,7 +924,7 @@ function renderProfile() {
         </div>
         <div class="stat-mini">
           <div class="stat-mini-val" style="color:var(--orange);">${(u.pawnItems||[]).length}</div>
-          <div class="stat-mini-lbl">Gadai/Jual</div>
+          <div class="stat-mini-lbl">Jual Barang</div>
         </div>
       </div>
     </div>
@@ -1132,7 +1132,7 @@ function doTransfer() {
 function openPawn() {
   document.getElementById('modalBody').innerHTML = `
     <button class="m-close" onclick="closeModal()">✕</button>
-    <h3>🏷️ Gadai / Titip Jual</h3>
+    <h3>🏷️ Jual Barang</h3>
     <p style="font-size:12px;color:var(--gray);margin-bottom:10px;padding:8px;background:var(--soft);border-radius:8px;">Ajukan barang untuk digadai atau dititip jual. Admin akan menghubungi via WA.</p>
     <div id="pawnJasaInfo" style="font-size:12px;margin-bottom:12px;padding:10px;background:#fff8e1;border-radius:10px;border-left:3px solid var(--gold);"></div>
     <label style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;">Jenis Pengajuan</label>
@@ -1567,6 +1567,6 @@ async function initCloudSync() {
 }
 
 </script>
-<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V6-LOGO</div>
+<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V7-RAPI</div>
 </body>
 </html>

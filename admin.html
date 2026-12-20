@@ -154,7 +154,7 @@ tr:hover td{background:#fafffe;}
       <div class="sbi" onclick="goPage('withdrawals',this)"><span class="sbi-ico">💸</span>Pengajuan Tarik <span class="sbadge gold" id="wdBadge">0</span></div>
       <div class="sbi" onclick="goPage('savings',this)"><span class="sbi-ico">🏦</span>Tabungan</div>
       <div class="sbi" onclick="goPage('transfers',this)"><span class="sbi-ico">↗️</span>Transfer <span class="sbadge blue" id="tfBadge">0</span></div>
-      <div class="sbi" onclick="goPage('pawn',this)"><span class="sbi-ico">🏷️</span>Gadai &amp; Jual <span class="sbadge orange" id="pawnBadge">0</span></div>
+      <div class="sbi" onclick="goPage('pawn',this)"><span class="sbi-ico">🏷️</span>Jual Barang <span class="sbadge orange" id="pawnBadge">0</span></div>
     </div>
     <div class="sb-grp">
       <div class="sb-lbl">Keuangan</div>
@@ -181,7 +181,7 @@ tr:hover td{background:#fafffe;}
           <div class="stat-card"><div class="stat-val" id="s-cbTotal" style="color:var(--gold)">Rp 0</div><div class="stat-lbl">⭐ Total Cashback</div></div>
           <div class="stat-card"><div class="stat-val" id="s-saveTotal" style="color:var(--blue)">Rp 0</div><div class="stat-lbl">🏦 Total Tabungan</div></div>
           <div class="stat-card"><div class="stat-val" id="s-tfPend" style="color:var(--purple)">0</div><div class="stat-lbl">↗️ Transfer Pending</div></div>
-          <div class="stat-card"><div class="stat-val" id="s-pawnPend" style="color:var(--orange)">0</div><div class="stat-lbl">🏷️ Gadai Pending</div></div>
+          <div class="stat-card"><div class="stat-val" id="s-pawnPend" style="color:var(--orange)">0</div><div class="stat-lbl">🏷️ Jual Barang Pending</div></div>
         </div>
         <div class="grid2">
           <div>
@@ -200,7 +200,7 @@ tr:hover td{background:#fafffe;}
               <div id="dashWdList" style="padding:10px 16px;"></div>
             </div>
             <div class="card">
-              <div class="c-hdr"><span class="c-title">🏷️ Gadai Pending</span><button class="btn btn-out btn-sm" onclick="goPage('pawn',null)">Lihat →</button></div>
+              <div class="c-hdr"><span class="c-title">🏷️ Jual Barang Pending</span><button class="btn btn-out btn-sm" onclick="goPage('pawn',null)">Lihat →</button></div>
               <div id="dashPawnList" style="padding:10px 16px;"></div>
             </div>
             <div class="card">
@@ -293,7 +293,7 @@ tr:hover td{background:#fafffe;}
               <div class="c-hdr"><span class="c-title">✏️ Info Toko</span></div>
               <div class="c-body">
                 <div class="fr"><label>Nama Toko</label><input class="fi" id="appName" value="Warung Mang Deden"></div>
-                <div class="fr"><label>Tagline</label><input class="fi" id="appTagline" value="Sembako · Dompet · Gadai · Transfer"></div>
+                <div class="fr"><label>Tagline</label><input class="fi" id="appTagline" value="Sembako · Dompet · Jual Barang · Transfer"></div>
                 <div class="fr"><label>No. WA Admin</label><input class="fi" id="appWA" value="087735205340"></div>
                 <div class="fr"><label>Jam Buka</label><input class="fi" id="appHours" value="07.00–21.00"></div>
                 <button class="btn btn-g" onclick="saveAppearance()" style="width:100%">💾 Simpan Tampilan</button>
@@ -438,7 +438,7 @@ tr:hover td{background:#fafffe;}
         </div>
         <div class="card">
           <div class="c-hdr">
-            <span class="c-title">🏷️ Gadai &amp; Titip Jual</span>
+            <span class="c-title">🏷️ Jual Barang</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn btn-out btn-sm" onclick="renderPawn('semua')">Semua</button>
               <button class="btn btn-out btn-sm" onclick="renderPawn('review')">Review</button>
@@ -895,7 +895,7 @@ function loadS(){try{var d=JSON.parse(localStorage.getItem(SET_KEY)||'null');ret
 function saveS(s){try{localStorage.setItem(SET_KEY,JSON.stringify(s))}catch(e){} scheduleCloudPush();}
 function loadP(){try{var d=JSON.parse(localStorage.getItem(PROD_KEY)||'null');return d||[]}catch(e){return[]}}
 function saveP(p){try{localStorage.setItem(PROD_KEY,JSON.stringify(p))}catch(e){} scheduleCloudPush();}
-function defS(){return{cbEnabled:true,cbRate:5,cbBonus:2,cbThresh:500000,minWd:10000,wdDay:1,storeOpen:true,storeName:'Warung Mang Deden',tagline:'Sembako · Dompet · Gadai · Transfer',themeC1:'#1a6b42',themeC2:'#28a05f',waNum:'087735205340',hours:'07.00–21.00'}}
+function defS(){return{cbEnabled:true,cbRate:5,cbBonus:2,cbThresh:500000,minWd:10000,wdDay:1,storeOpen:true,storeName:'Warung Mang Deden',tagline:'Sembako · Dompet · Jual Barang · Transfer',themeC1:'#1a6b42',themeC2:'#28a05f',waNum:'087735205340',hours:'07.00–21.00'}}
 
 // data di-load dari syncData()
 var incomeData=[
@@ -991,7 +991,7 @@ function goPage(id,el){
   var pg=document.getElementById('page-'+id);
   if(pg)pg.classList.add('on');
   if(el)el.classList.add('on');
-  var t={dashboard:'📊 Dashboard',orders:'📦 Pesanan',products:'🛒 Produk & Stok',appearance:'🎨 Tampilan Web',wallets:'💰 Dompet Pelanggan',cashback:'⭐ Kendalikan Cashback',withdrawals:'💸 Pengajuan Tarik',savings:'🏦 Tabungan',transfers:'↗️ Transfer',pawn:'🏷️ Gadai & Jual',income:'💵 Pemasukan',settings:'⚙️ Pengaturan'};
+  var t={dashboard:'📊 Dashboard',orders:'📦 Pesanan',products:'🛒 Produk & Stok',appearance:'🎨 Tampilan Web',wallets:'💰 Dompet Pelanggan',cashback:'⭐ Kendalikan Cashback',withdrawals:'💸 Pengajuan Tarik',savings:'🏦 Tabungan',transfers:'↗️ Transfer',pawn:'🏷️ Jual Barang',income:'💵 Pemasukan',settings:'⚙️ Pengaturan'};
   document.getElementById('pageTitle').textContent=t[id]||id;
   if(id==='orders')renderOrders('semua');
   if(id==='products'){renderProds('semua');refreshCatDropdowns();}
@@ -1334,7 +1334,7 @@ function loadS(){try{var d=JSON.parse(localStorage.getItem(SET_KEY)||'null');ret
 function saveS(s){try{localStorage.setItem(SET_KEY,JSON.stringify(s))}catch(e){} scheduleCloudPush();}
 function loadP(){try{var d=JSON.parse(localStorage.getItem(PROD_KEY)||'null');return d||[]}catch(e){return[]}}
 function saveP(p){try{localStorage.setItem(PROD_KEY,JSON.stringify(p))}catch(e){} scheduleCloudPush();}
-function defS(){return{cbEnabled:true,cbRate:5,cbBonus:2,cbThresh:500000,minWd:10000,wdDay:1,storeOpen:true,storeName:'Warung Mang Deden',tagline:'Sembako · Dompet · Gadai · Transfer',themeC1:'#1a6b42',themeC2:'#28a05f',waNum:'087735205340',hours:'07.00–21.00'}}
+function defS(){return{cbEnabled:true,cbRate:5,cbBonus:2,cbThresh:500000,minWd:10000,wdDay:1,storeOpen:true,storeName:'Warung Mang Deden',tagline:'Sembako · Dompet · Jual Barang · Transfer',themeC1:'#1a6b42',themeC2:'#28a05f',waNum:'087735205340',hours:'07.00–21.00'}}
 
 // data di-load dari syncData()
 var incomeData=[
@@ -1372,7 +1372,7 @@ function goPage(id,el){
   var pg=document.getElementById('page-'+id);
   if(pg)pg.classList.add('on');
   if(el)el.classList.add('on');
-  var t={dashboard:'📊 Dashboard',orders:'📦 Pesanan',products:'🛒 Produk & Stok',appearance:'🎨 Tampilan Web',wallets:'💰 Dompet Pelanggan',cashback:'⭐ Kendalikan Cashback',withdrawals:'💸 Pengajuan Tarik',savings:'🏦 Tabungan',transfers:'↗️ Transfer',pawn:'🏷️ Gadai & Jual',income:'💵 Pemasukan',settings:'⚙️ Pengaturan'};
+  var t={dashboard:'📊 Dashboard',orders:'📦 Pesanan',products:'🛒 Produk & Stok',appearance:'🎨 Tampilan Web',wallets:'💰 Dompet Pelanggan',cashback:'⭐ Kendalikan Cashback',withdrawals:'💸 Pengajuan Tarik',savings:'🏦 Tabungan',transfers:'↗️ Transfer',pawn:'🏷️ Jual Barang',income:'💵 Pemasukan',settings:'⚙️ Pengaturan'};
   document.getElementById('pageTitle').textContent=t[id]||id;
   if(id==='orders')renderOrders('semua');
   if(id==='products'){renderProds('semua');refreshCatDropdowns();}
@@ -1460,11 +1460,28 @@ function seedProds(){
   saveP(dp);renderProds('semua');
 }
 function renderProds(cat){
-  var prods=loadP().filter(function(p){return p.cat!=='PPOB';});var list=cat==='semua'?prods:prods.filter(function(p){return p.cat===cat;});
-  document.getElementById('prodTbl').innerHTML=list.length?list.map(function(p){
-    var sc=p.stock===999?'color:var(--g1)':(p.stock===0?'color:var(--red);font-weight:700':(p.stock<5?'color:var(--gold);font-weight:700':''));
-    return '<tr><td>'+p.icon+' <strong>'+p.name+'</strong>'+(p.badge?'<br><span class="bdg bdg-orange" style="font-size:9px">'+p.badge+'</span>':'')+(!p.active?'<span class="bdg bdg-red" style="font-size:9px;margin-left:4px">Nonaktif</span>':'')+'</td><td><span class="bdg bdg-gray">'+p.cat+'</span></td><td>'+(p.stock===999?'Lihat harga':fmt(p.price))+'</td><td style="'+sc+'">'+(p.stock===999?'∞':'<input class="stk-input" type="number" value="'+p.stock+'" min="0" onchange="updStock(\''+p.id+'\',this.value)">')+' '+p.unit+'</td><td><label class="tog" style="width:36px;height:20px"><input type="checkbox" '+(p.active?'checked':'')+' onchange="togProd(\''+p.id+'\',this.checked)"><span class="tog-sl"></span></label></td><td style="display:flex;gap:4px"><button class="btn btn-out btn-xs" onclick="openEditProd(\''+p.id+'\')">✏️</button><button class="btn btn-red btn-xs" onclick="delProd(\''+p.id+'\')">🗑️</button></td></tr>';
-  }).join(''):noData(6);
+  var prods=loadP().filter(function(p){return p.cat!=='PPOB';});
+  var list=cat==='semua'?prods:prods.filter(function(p){return p.cat===cat;});
+  var order=[];try{order=JSON.parse(localStorage.getItem('wmd_cats_v1')||'[]');}catch(e){}
+  var cats=[];list.forEach(function(p){if(cats.indexOf(p.cat)<0)cats.push(p.cat);});
+  cats.sort(function(x,y){var ix=order.indexOf(x),iy=order.indexOf(y);return (ix<0?99:ix)-(iy<0?99:iy)||String(x).localeCompare(String(y));});
+  function row(p){
+    var sc=p.stock===0?'color:#c00;font-weight:700':(p.stock!==999&&p.stock<5?'color:#a8770f;font-weight:700':'color:#555');
+    var th=p.img?'<img src="'+p.img+'" style="width:42px;height:42px;object-fit:cover;border-radius:10px;flex:none;">':'<div style="width:42px;height:42px;border-radius:10px;background:#e8f5ee;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;">'+p.icon+'</div>';
+    return '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #eef3ef;'+(p.active?'':'opacity:.55;')+'">'+th
+     +'<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:13px;">'+p.name+(p.badge?' <span class="bdg bdg-orange" style="font-size:9px">'+p.badge+'</span>':'')+(!p.active?' <span class="bdg bdg-red" style="font-size:9px">Nonaktif</span>':'')+'</div>'
+     +'<div style="font-size:12px;color:#1a6b42;font-weight:700;">'+(p.stock===999?'Lihat harga':fmt(p.price))+(p.cbRp?' <span style="font-size:10px;color:#a8770f;">· 💰 '+fmt(p.cbRp)+'</span>':'')+'</div>'
+     +'<div style="font-size:11px;'+sc+'">Stok: '+(p.stock===999?'∞':'<input class="stk-input" type="number" value="'+p.stock+'" min="0" style="width:56px;" onchange="updStock(\''+p.id+'\',this.value)">')+' '+p.unit+'</div></div>'
+     +'<label class="tog" style="width:36px;height:20px;flex:none;"><input type="checkbox" '+(p.active?'checked':'')+' onchange="togProd(\''+p.id+'\',this.checked)"><span class="tog-sl"></span></label>'
+     +'<div style="display:flex;gap:4px;flex:none;"><button class="btn btn-out btn-xs" onclick="openEditProd(\''+p.id+'\')">✏️</button><button class="btn btn-red btn-xs" onclick="delProd(\''+p.id+'\')">🗑️</button></div></div>';
+  }
+  var html='';
+  cats.forEach(function(c){
+    var items=list.filter(function(p){return p.cat===c;}).sort(function(x,y){return String(x.name).localeCompare(String(y.name));});
+    var low=items.filter(function(p){return p.stock!==999&&p.stock<5;}).length;
+    html+='<div style="background:#e8f5ee;font-weight:800;font-size:12px;color:#1a6b42;padding:8px 12px;position:sticky;top:0;">📦 '+c+' · '+items.length+' item'+(low?' · <span style="color:#c00">'+low+' stok menipis</span>':'')+'</div>'+items.map(row).join('');
+  });
+  document.getElementById('prodTbl').innerHTML=html||'<div style="padding:24px;text-align:center;color:#999;font-size:13px;">Belum ada produk</div>';
 }
 function updStock(id,val){var p2=loadP();var p=p2.find(function(x){return x.id===id;});if(p&&p.stock!==999){p.stock=Math.max(0,parseInt(val)||0);saveP(p2);}}
 function togProd(id,v){var p2=loadP();var p=p2.find(function(x){return x.id===id;});if(p){p.active=v;saveP(p2);}}
@@ -1775,6 +1792,6 @@ function saveStoreSetting(){var s=loadS();s.storeName=document.getElementById('s
 
 
 </script>
-<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V5-PULSA-LOGO</div>
+<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V7-RAPI</div>
 </body>
 </html>

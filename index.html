@@ -367,28 +367,31 @@ function aTab(t, el) {
   document.getElementById('regF').style.display   = t === 'reg'   ? 'block' : 'none';
 }
 
-function doLogin() {
+async function doLogin() {
   const ph = document.getElementById('lPhone').value.trim();
   const pin = String(document.getElementById('lPin').value);
   if (!ph || !pin) { alert('Isi nomor WA dan PIN!'); return; }
-  const u = loadUsers();
+  let u = loadUsers();
+  if (!(u[ph] && String(u[ph].pin) === pin)) { try { await pullFromCloud(true); } catch(e) {} u = loadUsers(); }
   if (u[ph] && String(u[ph].pin) === pin) {
     CU = ph;
     enterApp();
   } else {
-    alert('❌ Nomor WA atau PIN salah!\nDemo: 081234567890 / PIN 123456');
+    alert('❌ Nomor WA atau PIN salah!');
   }
 }
 
-function doReg() {
+async function doReg() {
   const name = document.getElementById('rName').value.trim();
   const ph = document.getElementById('rPhone').value.trim();
   const addr = document.getElementById('rAddr').value.trim();
   const pin = String(document.getElementById('rPin').value);
   if (!name || !ph || !pin) { alert('Lengkapi data daftar!'); return; }
   if (pin.length !== 6 || isNaN(pin)) { alert('PIN harus 6 digit angka!'); return; }
+  try { await pullFromCloud(true); } catch(e) {}
   const u = loadUsers();
   if (u[ph]) { alert('Nomor WA sudah terdaftar!'); return; }
+  window._regBusy = true;
   u[ph] = {
     name, phone:ph, pin:String(pin), address:addr,
     cbBalance:0, savingBalance:0,
@@ -396,6 +399,9 @@ function doReg() {
     txHistory:[], wdHistory:[], tfHistory:[], svHistory:[], pawnItems:[]
   };
   saveUsers(u);
+  try { await pushToCloud(); } catch(e) {}
+  window._regBusy = false;
+  if (window._syncErr) alert('⚠️ Pendaftaran tersimpan di HP ini, tetapi belum masuk ke server:\n' + window._syncErr);
   CU = ph;
   enterApp();
 }
@@ -1503,6 +1509,7 @@ function refreshCurrentPage() {
   } catch (e) {}
 }
 async function pullFromCloud(silent) {
+  if (window._regBusy) return false;
   var _sigBefore = _dataSig();
   if (!silent) showSyncStatus('busy', 'Sinkronisasi...');
   try {
@@ -1567,6 +1574,6 @@ async function initCloudSync() {
 }
 
 </script>
-<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V7-RAPI</div>
+<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V8-DAFTAR</div>
 </body>
 </html>

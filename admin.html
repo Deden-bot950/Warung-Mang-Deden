@@ -294,7 +294,7 @@ tr:hover td{background:#fafffe;}
               <div class="c-body">
                 <div class="fr"><label>Nama Toko</label><input class="fi" id="appName" value="Warung Mang Deden"></div>
                 <div class="fr"><label>Tagline</label><input class="fi" id="appTagline" value="Sembako · Dompet · Jual Barang · Transfer"></div>
-                <div class="fr"><label>No. WA Admin</label><input class="fi" id="appWA" value="087735205340"></div>
+                <div class="fr"><label>No. WA Admin</label><input class="fi" id="appWA" value="085371526068"></div>
                 <div class="fr"><label>Jam Buka</label><input class="fi" id="appHours" value="07.00–21.00"></div>
                 <button class="btn btn-g" onclick="saveAppearance()" style="width:100%">💾 Simpan Tampilan</button>
               </div>
@@ -505,7 +505,7 @@ tr:hover td{background:#fafffe;}
             <div class="c-hdr"><span class="c-title">🏪 Info Toko</span></div>
             <div class="c-body">
               <div class="fr"><label>Nama Toko</label><input class="fi" id="stName" value="Warung Mang Deden"></div>
-              <div class="fr"><label>No. WA</label><input class="fi" id="stWA" value="087735205340"></div>
+              <div class="fr"><label>No. WA</label><input class="fi" id="stWA" value="085371526068"></div>
               <div class="fr"><label>Jam Buka</label><input class="fi" id="stHours" value="07.00–21.00"></div>
               <div class="fr"><label>Alamat</label><input class="fi" id="stAddr" placeholder="Jl. ..."></div>
               <div class="fr"><label>Logo Toko</label><div style="display:flex;align-items:center;gap:12px;margin-top:6px;"><div id="logoPrev" style="width:60px;height:60px;border-radius:16px;background:#e8f5ee;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;">🏪</div><div><label class="btn btn-g" style="display:inline-block;cursor:pointer;">📷 Pilih Logo<input type="file" accept="image/*" style="display:none" onchange="uploadLogo(this)"></label> <button class="btn" onclick="delLogo()">🗑️ Hapus</button><div id="logoStatus" style="font-size:11px;margin-top:4px;"></div></div></div></div>
@@ -895,7 +895,7 @@ function loadS(){try{var d=JSON.parse(localStorage.getItem(SET_KEY)||'null');ret
 function saveS(s){try{localStorage.setItem(SET_KEY,JSON.stringify(s))}catch(e){} scheduleCloudPush();}
 function loadP(){try{var d=JSON.parse(localStorage.getItem(PROD_KEY)||'null');return d||[]}catch(e){return[]}}
 function saveP(p){try{localStorage.setItem(PROD_KEY,JSON.stringify(p))}catch(e){} scheduleCloudPush();}
-function defS(){return{cbEnabled:true,cbRate:5,cbBonus:2,cbThresh:500000,minWd:10000,wdDay:1,storeOpen:true,storeName:'Warung Mang Deden',tagline:'Sembako · Dompet · Jual Barang · Transfer',themeC1:'#1a6b42',themeC2:'#28a05f',waNum:'087735205340',hours:'07.00–21.00'}}
+function defS(){return{cbEnabled:true,cbRate:5,cbBonus:2,cbThresh:500000,minWd:10000,wdDay:1,storeOpen:true,storeName:'Warung Mang Deden',tagline:'Sembako · Dompet · Jual Barang · Transfer',themeC1:'#1a6b42',themeC2:'#28a05f',waNum:'085371526068',hours:'07.00–21.00'}}
 
 // data di-load dari syncData()
 var incomeData=[
@@ -1063,7 +1063,7 @@ function renderOrders(f){
   }).join(''):noData(8);
 }
 function updOrd(id){var o=orders.find(function(x){return x.id===id;});if(!o)return;var fl={baru:'proses',proses:'selesai',selesai:'selesai'};o.status=fl[o.status];saveOrders(orders);renderOrders('semua');refreshDash();}
-function waOrd(ph,n,id){window.open('https://wa.me/62'+ph.replace(/^0/,'')+encodeURIComponent('?text=Halo '+n+'! Pesanan #'+id+' sedang kami proses. Terima kasih! 🙏'));}
+function waOrd(ph,n,id){window.open('https://wa.me/62'+ph.replace(/^0/,'')+'?text='+encodeURIComponent('Halo '+n+'! Pesanan #'+id+' sedang kami proses. Terima kasih! 🙏'));}
 
 function seedProds(){
   var dp=[
@@ -1334,7 +1334,7 @@ function loadS(){try{var d=JSON.parse(localStorage.getItem(SET_KEY)||'null');ret
 function saveS(s){try{localStorage.setItem(SET_KEY,JSON.stringify(s))}catch(e){} scheduleCloudPush();}
 function loadP(){try{var d=JSON.parse(localStorage.getItem(PROD_KEY)||'null');return d||[]}catch(e){return[]}}
 function saveP(p){try{localStorage.setItem(PROD_KEY,JSON.stringify(p))}catch(e){} scheduleCloudPush();}
-function defS(){return{cbEnabled:true,cbRate:5,cbBonus:2,cbThresh:500000,minWd:10000,wdDay:1,storeOpen:true,storeName:'Warung Mang Deden',tagline:'Sembako · Dompet · Jual Barang · Transfer',themeC1:'#1a6b42',themeC2:'#28a05f',waNum:'087735205340',hours:'07.00–21.00'}}
+function defS(){return{cbEnabled:true,cbRate:5,cbBonus:2,cbThresh:500000,minWd:10000,wdDay:1,storeOpen:true,storeName:'Warung Mang Deden',tagline:'Sembako · Dompet · Jual Barang · Transfer',themeC1:'#1a6b42',themeC2:'#28a05f',waNum:'085371526068',hours:'07.00–21.00'}}
 
 // data di-load dari syncData()
 var incomeData=[
@@ -1444,7 +1444,7 @@ function renderOrders(f){
   }).join(''):noData(8);
 }
 function updOrd(id){var o=orders.find(function(x){return x.id===id;});if(!o)return;var fl={baru:'proses',proses:'selesai',selesai:'selesai'};o.status=fl[o.status];saveOrders(orders);renderOrders('semua');refreshDash();}
-function waOrd(ph,n,id){window.open('https://wa.me/62'+ph.replace(/^0/,'')+encodeURIComponent('?text=Halo '+n+'! Pesanan #'+id+' sedang kami proses. Terima kasih! 🙏'));}
+function waOrd(ph,n,id){window.open('https://wa.me/62'+ph.replace(/^0/,'')+'?text='+encodeURIComponent('Halo '+n+'! Pesanan #'+id+' sedang kami proses. Terima kasih! 🙏'));}
 
 function seedProds(){
   var dp=[
@@ -1602,7 +1602,7 @@ var themes=[['#1a6b42','#28a05f'],['#1a6fa4','#2196F3'],['#6f42c1','#9c27b0'],['
 function initSwatches(){document.getElementById('swatches').innerHTML=themes.map(function(t,i){return '<div class="swatch'+(i===0?' on':'')+'" style="background:linear-gradient(135deg,'+t[0]+','+t[1]+')" onclick="selColor(\''+t[0]+'\',\''+t[1]+'\',this)"></div>';}).join('');}
 function selColor(c1,c2,el){selTheme1=c1;selTheme2=c2;document.querySelectorAll('.swatch').forEach(function(s){s.classList.remove('on');});el.classList.add('on');document.getElementById('bannerPrev').style.background='linear-gradient(135deg,'+c1+','+c2+')';}
 function selFont(f,el){document.querySelectorAll('.font-opt').forEach(function(o){o.classList.remove('on');});el.classList.add('on');}
-function loadAppSettings(){var s=loadS();document.getElementById('appName').value=s.storeName||'Warung Mang Deden';document.getElementById('appTagline').value=s.tagline||'';document.getElementById('appWA').value=s.waNum||'087735205340';document.getElementById('appHours').value=s.hours||'07.00–21.00';document.getElementById('storeToggle').checked=s.storeOpen!==false;document.getElementById('storeStatusLbl').textContent=s.storeOpen!==false?'🟢 Toko Buka':'🔴 Toko Tutup';if(s.themeC1){selTheme1=s.themeC1;selTheme2=s.themeC2||s.themeC1;document.getElementById('bannerPrev').style.background='linear-gradient(135deg,'+s.themeC1+','+s.themeC2+')';}}
+function loadAppSettings(){var s=loadS();document.getElementById('appName').value=s.storeName||'Warung Mang Deden';document.getElementById('appTagline').value=s.tagline||'';document.getElementById('appWA').value=s.waNum||'085371526068';document.getElementById('appHours').value=s.hours||'07.00–21.00';document.getElementById('storeToggle').checked=s.storeOpen!==false;document.getElementById('storeStatusLbl').textContent=s.storeOpen!==false?'🟢 Toko Buka':'🔴 Toko Tutup';if(s.themeC1){selTheme1=s.themeC1;selTheme2=s.themeC2||s.themeC1;document.getElementById('bannerPrev').style.background='linear-gradient(135deg,'+s.themeC1+','+s.themeC2+')';}}
 function saveAppearance(){var s=loadS();s.storeName=document.getElementById('appName').value;s.tagline=document.getElementById('appTagline').value;s.waNum=document.getElementById('appWA').value;s.hours=document.getElementById('appHours').value;s.themeC1=selTheme1;s.themeC2=selTheme2;saveS(s);alert('✅ Tampilan berhasil disimpan!');}
 function toggleStore(){var s=loadS();s.storeOpen=document.getElementById('storeToggle').checked;saveS(s);document.getElementById('storeStatusLbl').textContent=s.storeOpen?'🟢 Toko Buka':'🔴 Toko Tutup';}
 
@@ -1611,7 +1611,7 @@ function toggleCbMain(){var s=loadS();s.cbEnabled=document.getElementById('cbMai
 function saveCbSettings(){var s=loadS();s.minWd=parseInt(document.getElementById('cbMinWd').value)||10000;s.wdDay=document.getElementById('cbWdDay').value;saveS(s);renderCbPreview();alert('✅ Pengaturan cashback disimpan!');}
 function renderCbPreview(){var s=loadS();document.getElementById('cbPreview').innerHTML='<div style="background:'+(s.cbEnabled?'#edf7f1':'#fff1f1')+';border-radius:10px;padding:14px;margin-bottom:12px"><div style="font-size:13px;font-weight:700;margin-bottom:8px">'+(s.cbEnabled?'🟢 Cashback Aktif':'🔴 Cashback Nonaktif')+'</div><div style="font-size:12px;line-height:2.2">💰 Cashback diatur per produk di menu Produk &amp; Stok<br>💸 Min. penarikan: <strong>'+fmt(s.minWd||10000)+'</strong><br>📅 Pencairan: <strong>'+(s.wdDay===1||s.wdDay==='1'?'Setiap hari':s.wdDay==='tgl1'?'Tanggal 1':'Tanggal 15')+'</strong></div></div><div style="font-size:11px;color:var(--gray)">Cashback diakumulasi dari tiap item yang dibeli pelanggan.</div>';}
 function resetMonthlyCb(){if(!confirm('Reset counter cashback bulanan semua pelanggan?'))return;var u=loadU();Object.values(u).forEach(function(c){c.monthSpend=0;c.monthEarned=0;});saveU(u);alert('✅ Counter berhasil direset!');}
-function broadcastCb(){var s=loadS();window.open('https://wa.me/6287735205340?text='+encodeURIComponent('📣 INFO CASHBACK — Warung Mang Deden\n\n💰 Cashback '+(s.cbRate||5)+'% setiap belanja\n⭐ Belanja ≥ '+fmt(s.cbThresh||500000)+'/bulan → bonus +'+(s.cbBonus||2)+'%\n💸 Bisa dipakai belanja atau ditarik!\n\nTerima kasih 🙏'));}
+function broadcastCb(){var s=loadS();window.open('https://wa.me/6285371526068?text='+encodeURIComponent('📣 INFO CASHBACK — Warung Mang Deden\n\n💰 Cashback '+(s.cbRate||5)+'% setiap belanja\n⭐ Belanja ≥ '+fmt(s.cbThresh||500000)+'/bulan → bonus +'+(s.cbBonus||2)+'%\n💸 Bisa dipakai belanja atau ditarik!\n\nTerima kasih 🙏'));}
 
 
 function cbForUser(ph){loadCbSel();var el=document.getElementById('cbCustSel');if(el){for(var i=0;i<el.options.length;i++){if(el.options[i].value===ph){el.selectedIndex=i;break;}}}document.getElementById('cbModal').classList.add('on');}
@@ -1792,6 +1792,6 @@ function saveStoreSetting(){var s=loadS();s.storeName=document.getElementById('s
 
 
 </script>
-<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V7-RAPI</div>
+<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V9-WA2</div>
 </body>
 </html>

@@ -336,7 +336,7 @@ const loadProds = () => { try { const d = JSON.parse(localStorage.getItem(W_PROD
 const saveProds = p => { try { localStorage.setItem(W_PRODS, JSON.stringify(p)); } catch(e){} scheduleCloudPush(); };
 const loadSets = () => { try { const d = JSON.parse(localStorage.getItem(W_SETS)||'null'); return d ? {...defSets(),...d} : defSets(); } catch(e){ return defSets(); } };
 const saveSets = s => { try { localStorage.setItem(W_SETS, JSON.stringify(s)); } catch(e){} scheduleCloudPush(); };
-const defSets = () => ({ cbEnabled:true, cbRate:5, cbBonus:2, cbThresh:500000, minWd:10000, storeOpen:true, storeName:'Warung Mang Deden', waNum:'087735205340', jasaGadai:5, jasaTitip:10, jasaSimpan:2 });
+const defSets = () => ({ cbEnabled:true, cbRate:5, cbBonus:2, cbThresh:500000, minWd:10000, storeOpen:true, storeName:'Warung Mang Deden', waNum:'085371526068', jasaGadai:5, jasaTitip:10, jasaSimpan:2 });
 
 const getU = () => loadUsers()[CU];
 const updU = fn => { const u = loadUsers(); if (u[CU]) { fn(u[CU]); saveUsers(u); } };
@@ -367,6 +367,20 @@ function aTab(t, el) {
   document.getElementById('regF').style.display   = t === 'reg'   ? 'block' : 'none';
 }
 
+
+// Nomor WA admin -> format internasional (08xx, +62, 62, spasi/strip semua diterima)
+function waBase(num) {
+  let d = String(num||'').replace(/\D/g,'');
+  if (d.startsWith('0')) d = '62' + d.slice(1);
+  else if (d.startsWith('8')) d = '62' + d;
+  return 'https://wa.me/' + d;
+}
+// Buka WhatsApp; jika popup diblokir peramban HP, pindah halaman langsung
+function openWA(url) {
+  let w = null;
+  try { w = window.open(url, '_blank'); } catch(e) {}
+  if (!w) location.href = url;
+}
 async function doLogin() {
   const ph = document.getElementById('lPhone').value.trim();
   const pin = String(document.getElementById('lPin').value);
@@ -867,7 +881,7 @@ function checkout() {
     localStorage.setItem('wmd_orders_v1', JSON.stringify(allOrders)); scheduleCloudPush();
   } catch(e) {}
 
-  window.open('https://wa.me/62'+s.waNum.replace(/^0/,'')+'?text='+encodeURIComponent(msg));
+  openWA(waBase(s.waNum)+'?text='+encodeURIComponent(msg));
   cart = {};
   useWalletPay = false;
   alert('✅ Pesanan terkirim!\nNo. Pesanan: #'+ordId+(cb>0?'\n🎁 Cashback +'+fmt(cb):''));
@@ -991,7 +1005,7 @@ function doWithdraw(isFull) {
     localStorage.setItem('wmd_wd_v1', JSON.stringify(allWd)); scheduleCloudPush();
   } catch(e) {}
   const msg = `💸 *PENGAJUAN PENARIKAN*\n\n👤 ${u.name}\n📞 ${u.phone}\n💰 Jumlah: ${fmt(amt)}${isFull?' (SEMUA)':''}\n💳 Metode: ${methods[selWdMethod]}\n📋 ID: #${id}\n\nMohon konfirmasi pencairan.`;
-  window.open('https://wa.me/62'+s.waNum.replace(/^0/,'')+'?text='+encodeURIComponent(msg));
+  openWA(waBase(s.waNum)+'?text='+encodeURIComponent(msg));
   closeModal();
   alert('✅ Pengajuan terkirim!\nMenunggu konfirmasi admin.');
   goPage('wallet');
@@ -1100,7 +1114,7 @@ function doPpob() {
   const rec={ id, dest:lbl, destNum:num, destName:p.name, amount:p.price, fee:0, status:'proses', date:today() };
   updU(uu => { uu.cbBalance=(uu.cbBalance||0)-p.price; if (!uu.tfHistory) uu.tfHistory=[]; uu.tfHistory.unshift(rec); });
   try { const a=JSON.parse(localStorage.getItem('wmd_tf_v1')||'[]'); a.unshift({...rec, cust:u.name, phone:u.phone}); localStorage.setItem('wmd_tf_v1', JSON.stringify(a)); scheduleCloudPush(); } catch(e) {}
-  window.open('https://wa.me/62'+s.waNum.replace(/^0/,'')+'?text='+encodeURIComponent(`📱 *PEMBELIAN ${lbl.toUpperCase()}*\n\n👤 ${u.name}\n📞 ${u.phone}\nNomor: ${num}\nProduk: ${p.name}\n💰 ${fmt(p.price)}`));
+  openWA(waBase(s.waNum)+'?text='+encodeURIComponent(`📱 *PEMBELIAN ${lbl.toUpperCase()}*\n\n👤 ${u.name}\n📞 ${u.phone}\nNomor: ${num}\nProduk: ${p.name}\n💰 ${fmt(p.price)}`));
   closeModal(); alert('✅ Pesanan diproses!'); goPage('wallet');
 }
 function selTf(m, el) {
@@ -1129,7 +1143,7 @@ function doTransfer() {
     localStorage.setItem('wmd_tf_v1', JSON.stringify(allTf)); scheduleCloudPush();
   } catch(e) {}
   const msg = `↗️ *PENGAJUAN TRANSFER*\n\n👤 ${u.name}\n📞 ${u.phone}\n\nTujuan: ${destNames[selTfMethod]}\nNo. Rek: ${num}\nA.n.: ${name}\n💰 Jumlah: ${fmt(amt)}\n💳 Biaya: ${fmt(TF_FEE)}\n📋 ID: #${id}\n\nMohon konfirmasi.`;
-  window.open('https://wa.me/62'+s.waNum.replace(/^0/,'')+'?text='+encodeURIComponent(msg));
+  openWA(waBase(s.waNum)+'?text='+encodeURIComponent(msg));
   closeModal();
   alert('✅ Transfer dalam proses!');
   goPage('wallet');
@@ -1200,7 +1214,7 @@ function doPawn() {
     localStorage.setItem('wmd_pawn_v1', JSON.stringify(allPawn)); scheduleCloudPush();
   } catch(e) {}
   const msg = `🏷️ *PENGAJUAN ${selPawType==='gadai'?'GADAI':'TITIP JUAL'}*\n\n👤 ${u.name}\n📞 ${u.phone}\n\nBarang: ${item}\nKondisi: ${cond}\nEst. nilai: ${fmt(est)}\n📋 ID: #${id}\n\nMohon di-review.`;
-  window.open('https://wa.me/62'+s.waNum.replace(/^0/,'')+'?text='+encodeURIComponent(msg));
+  openWA(waBase(s.waNum)+'?text='+encodeURIComponent(msg));
   closeModal();
   alert('✅ Pengajuan terkirim!\nMenunggu review admin.');
   goPage('wallet');
@@ -1306,7 +1320,7 @@ function renderGallery() {
 
 function hubungiPenjual(phone, item, seller) {
   const s = loadSets();
-  window.open('https://wa.me/62'+s.waNum.replace(/^0/,'')+'?text='+
+  openWA(waBase(s.waNum)+'?text='+
     encodeURIComponent('Halo, saya tertarik dengan barang titip jual: *'+item+'* dari '+seller+'. Apakah masih tersedia?'));
 }
 
@@ -1574,6 +1588,6 @@ async function initCloudSync() {
 }
 
 </script>
-<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V8-DAFTAR</div>
+<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V9-WA2</div>
 </body>
 </html>

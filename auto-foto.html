@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foto Produk Otomatis — Warung Mang Deden</title>
+<style>
+:root{--g:#1a6b42;--g2:#28a05f;--bg:#f2f8f5;--bd:#cde8d9;--gray:#6b8277;--red:#c0392b;--gold:#a06000;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#10261c;padding-bottom:110px;}
+header{background:var(--g);color:#fff;padding:16px 14px;}
+header h1{font-size:17px;font-weight:800;}
+header p{font-size:12px;opacity:.85;margin-top:3px;line-height:1.4;}
+.bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--bd);padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:700;font-size:13px;}
+.b1{background:var(--g);color:#fff;}
+.b2{background:#fff;color:var(--g);border:2px solid var(--bd);}
+.b3{background:var(--gold);color:#fff;}
+button:disabled{opacity:.45;cursor:not-allowed;}
+#stat{font-size:12px;color:var(--gray);flex:1;min-width:120px;}
+.prog{height:5px;background:var(--bd);}
+.prog i{display:block;height:100%;width:0;background:var(--g2);transition:width .2s;}
+.grp{padding:9px 12px;font-weight:800;font-size:13px;background:#e3f1e9;color:var(--g);}
+.row{background:#fff;border-bottom:1px solid var(--bd);padding:11px 12px;}
+.row.done{background:#f1faf5;}
+.row.fail{background:#fff4f2;}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;}
+.nm{font-size:14px;font-weight:700;}
+.st{font-size:11px;color:var(--gray);margin-top:2px;}
+.use{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;white-space:nowrap;}
+.use input{width:18px;height:18px;}
+.q{display:flex;gap:6px;margin:8px 0;}
+.q input{flex:1;min-width:0;padding:8px 10px;border:2px solid var(--bd);border-radius:8px;font:inherit;font-size:13px;}
+.q button{padding:8px 12px;background:#e3f1e9;color:var(--g);}
+.cands{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;}
+.cands img{width:74px;height:74px;object-fit:cover;border-radius:10px;border:3px solid transparent;flex:none;background:#eee;}
+.cands img.on{border-color:var(--g);}
+.empty{font-size:12px;color:var(--gray);padding:6px 0;}
+#log{margin:12px;font-size:12px;line-height:1.5;white-space:pre-wrap;color:var(--red);}
+</style>
+</head>
+<body>
+<header>
+  <h1>Foto Produk Otomatis</h1>
+  <p>Memuat produk yang belum punya foto, mencari foto dari Open Food Facts dan Wikimedia Commons, lalu menyimpannya sekaligus ke storage.</p>
+</header>
+<div class="bar">
+  <button class="b1" id="bLoad" onclick="loadRows()">1. Muat Produk</button>
+  <button class="b2" id="bFind" onclick="findAll()" disabled>2. Cari Foto Semua</button>
+  <button class="b3" id="bSave" onclick="saveAll()" disabled>3. Simpan yang Dicentang</button>
+  <div id="stat">Belum dimuat.</div>
+</div>
+<div class="prog"><i id="pg"></i></div>
+<div id="list"></div>
+<pre id="log"></pre>
+
+<script>
+var SUPA_URL='https://lhcarzojdpswdmqoivoj.supabase.co';
+var SUPA_KEY='sb_publishable_YqSk3HuB9_Oj2HAeZcOavg_cVZ8qhaU';
+var SKIP_CAT=['PPOB','Digital','Jasa'];
+var rows=[];
+
+function $(id){return document.getElementById(id);}
+function stat(t){$('stat').textContent=t;}
+function prog(p){$('pg').style.width=Math.round(p*100)+'%';}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+// Buang ukuran/isi dari nama agar pencarian lebih tepat
+function cleanQ(n){
+  return n.replace(/\(.*?\)/g,' ')
+          .replace(/\b\d+\/\d+\s?(kg|g|gr)\b/ig,' ')
+          .replace(/\b\d+([.,]\d+)?\s?(kg|gr|g|ml|lt|l|s)\b/ig,' ')
+          .replace(/\s+/g,' ').trim();
+}
+
+async function loadRows(){
+  stat('Memuat produk...');
+  try{
+    var r=await fetch(SUPA_URL+'/rest/v1/products?select=id,name,category,data&order=category.asc,name.asc',
+      {headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var all=await r.json();
+    rows=all.filter(function(p){
+      var d=p.data||{};
+      return !d.img && SKIP_CAT.indexOf(p.category)<0;
+    }).map(function(p){
+      return {id:p.id,name:p.name,cat:p.category||'Lain-lain',data:p.data||{},q:cleanQ(p.name),cands:[],sel:0,on:false,state:''};
+    });
+    render();
+    $('bFind').disabled=!rows.length;
+    stat(rows.length+' produk belum berfoto (dari '+all.length+' produk).');
+  }catch(e){
+    stat('Gagal memuat: '+e.message);
+  }
+}
+
+function render(){
+  var html='',last='';
+  rows.forEach(function(w,i){
+    if(w.cat!==last){last=w.cat;html+='<div class="grp">'+esc(w.cat)+'</div>';}
+    html+='<div class="row '+(w.state==='ok'?'done':w.state==='err'?'fail':'')+'" id="r'+i+'">'+
+      '<div class="top"><div><div class="nm">'+esc(w.name)+'</div><div class="st" id="s'+i+'">'+esc(w.stText||'')+'</div></div>'+
+      '<label class="use"><input type="checkbox" '+(w.on?'checked':'')+' '+(w.cands.length?'':'disabled')+' onchange="rows['+i+'].on=this.checked;count()">Pakai</label></div>'+
+      '<div class="q"><input value="'+esc(w.q)+'" onchange="rows['+i+'].q=this.value" onkeydown="if(event.key===\'Enter\')findOne('+i+')"><button onclick="findOne('+i+')">Cari</button></div>'+
+      (w.cands.length
+        ?'<div class="cands">'+w.cands.map(function(u,k){return '<img loading="lazy" src="'+esc(u)+'" class="'+(k===w.sel?'on':'')+'" onclick="pick('+i+','+k+')">';}).join('')+'</div>'
+        :'<div class="empty">'+(w.searched?'Foto tidak ditemukan. Ubah kata kunci lalu tekan Cari.':'Belum dicari.')+'</div>')+
+      '</div>';
+  });
+  $('list').innerHTML=html;
+  count();
+}
+
+function pick(i,k){rows[i].sel=k;rows[i].on=true;render();}
+function count(){
+  var n=rows.filter(function(w){return w.on&&w.cands.length&&w.state!=='ok';}).length;
+  $('bSave').disabled=!n;
+  $('bSave').textContent='3. Simpan '+n+' Foto';
+}
+
+async function searchOFF(q){
+  var u='https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+
+    '&search_simple=1&action=process&json=1&page_size=10&fields=image_front_url'+
+    '&tagtype_0=countries&tag_contains_0=contains&tag_0=indonesia';
+  var r=await fetch(u);if(!r.ok)return [];
+  var j=await r.json();
+  return (j.products||[]).map(function(p){return p.image_front_url;}).filter(Boolean);
+}
+async function searchWiki(q){
+  var u='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8'+
+    '&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+
+    '&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*';
+  var r=await fetch(u);if(!r.ok)return [];
+  var j=await r.json();
+  var pg=(j.query&&j.query.pages)?Object.values(j.query.pages):[];
+  return pg.map(function(p){return p.imageinfo&&p.imageinfo[0]&&p.imageinfo[0].thumburl;}).filter(Boolean);
+}
+
+async function findOne(i){
+  var w=rows[i];
+  w.stText='Mencari...';document.getElementById('s'+i)&&(document.getElementById('s'+i).textContent='Mencari...');
+  var c=[];
+  try{c=await searchOFF(w.q);}catch(e){}
+  if(c.length<3){try{c=c.concat(await searchWiki(w.q));}catch(e){}}
+  c=c.filter(function(u,k){return c.indexOf(u)===k;}).slice(0,8);
+  w.cands=c;w.sel=0;w.on=c.length>0;w.searched=true;w.stText=c.length+' foto ditemukan';
+  render();
+}
+
+async function findAll(){
+  $('bFind').disabled=true;
+  for(var i=0;i<rows.length;i++){
+    if(!rows[i].cands.length&&rows[i].state!=='ok'){
+      stat('Mencari foto '+(i+1)+' / '+rows.length+': '+rows[i].name);
+      await findOne(i);
+      await sleep(350);
+    }
+    prog((i+1)/rows.length);
+  }
+  prog(0);
+  var n=rows.filter(function(w){return w.cands.length;}).length;
+  stat('Selesai mencari: '+n+' dari '+rows.length+' ada fotonya. Periksa lalu simpan.');
+  $('bFind').disabled=false;
+}
+
+function loadImg(url){
+  return new Promise(function(res,rej){
+    var im=new Image();im.crossOrigin='anonymous';
+    im.onload=function(){res(im);};
+    im.onerror=function(){rej(new Error('foto tidak bisa dimuat'));};
+    im.src=url;
+  });
+}
+async function toBlob(url){
+  var im=await loadImg(url);
+  var cv=document.createElement('canvas');
+  var r=Math.min(500/im.width,500/im.height,1);
+  cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);
+  var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+  cx.drawImage(im,0,0,cv.width,cv.height);
+  return new Promise(function(res,rej){cv.toBlob(function(b){b?res(b):rej(new Error('gagal konversi'));},'image/jpeg',0.82);});
+}
+
+async function saveOne(i){
+  var w=rows[i];
+  var blob=await toBlob(w.cands[w.sel]);
+  var name='p'+Date.now()+'_'+i+'.jpg';
+  var up=await fetch(SUPA_URL+'/storage/v1/object/produk/'+name,{
+    method:'POST',
+    headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'image/jpeg'},
+    body:blob});
+  if(!up.ok){var t='';try{t=await up.text();}catch(_){}throw new Error('upload HTTP '+up.status+' '+t.slice(0,100));}
+  var url=SUPA_URL+'/storage/v1/object/public/produk/'+name;
+  var nd=Object.assign({},w.data,{img:url});
+  var pr=await fetch(SUPA_URL+'/rest/v1/products?id=eq.'+encodeURIComponent(w.id),{
+    method:'PATCH',
+    headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({data:nd})});
+  if(!pr.ok)throw new Error('simpan data HTTP '+pr.status);
+  w.data=nd;
+}
+
+async function saveAll(){
+  $('bSave').disabled=true;$('bFind').disabled=true;$('log').textContent='';
+  var todo=[];rows.forEach(function(w,i){if(w.on&&w.cands.length&&w.state!=='ok')todo.push(i);});
+  var ok=0,bad=0;
+  for(var k=0;k<todo.length;k++){
+    var i=todo[k];
+    stat('Menyimpan '+(k+1)+' / '+todo.length+': '+rows[i].name);
+    try{await saveOne(i);rows[i].state='ok';rows[i].stText='Tersimpan';ok++;}
+    catch(e){rows[i].state='err';rows[i].stText='Gagal: '+e.message;bad++;
+      $('log').textContent+=rows[i].name+' — '+e.message+'\n';}
+    prog((k+1)/todo.length);
+    await sleep(150);
+  }
+  render();prog(0);
+  stat('Selesai: '+ok+' tersimpan, '+bad+' gagal.'+(ok?' Buka Admin lalu Sinkronisasi Sekarang.':''));
+  $('bFind').disabled=false;count();
+}
+</script>
+</body>
+</html>

@@ -400,18 +400,25 @@ async function notifyWA(num, text) {
   const ok = await sendAutoWA(text);
   if (!ok) openWA(waBase(num) + '?text=' + encodeURIComponent(text));
 }
+async function rpcWmd(fn, args) {
+  const r = await fetch(SUPA_URL+'/rest/v1/rpc/'+fn, { method:'POST', headers:supaHeaders(), body:JSON.stringify(args) });
+  if (!r.ok) throw new Error('HTTP '+r.status);
+  return await r.json();
+}
+
 async function doLogin() {
   const ph = document.getElementById('lPhone').value.trim();
   const pin = String(document.getElementById('lPin').value);
   if (!ph || !pin) { alert('Isi nomor WA dan PIN!'); return; }
-  let u = loadUsers();
-  try { await pullFromCloud(true); } catch(e) {} u = loadUsers();
-  if (u[ph] && String(u[ph].pin) === pin) {
-    CU = ph;
-    enterApp();
-  } else {
-    alert('❌ Nomor WA atau PIN salah!');
-  }
+  let ok = false;
+  try { ok = await rpcWmd('login_pelanggan', { p_phone:ph, p_pin:pin }); }
+  catch(e) { alert('⚠️ Tidak bisa terhubung ke server. Cek internet.'); return; }
+  if (!ok) { alert('❌ Nomor WA atau PIN salah!'); return; }
+  try { await pullFromCloud(true); } catch(e) {}
+  if (!loadUsers()[ph]) { alert('⚠️ Data belum bisa diambil. Coba lagi.'); return; }
+  document.getElementById('lPin').value = '';
+  CU = ph;
+  enterApp();
 }
 
 async function doReg() {
@@ -422,11 +429,14 @@ async function doReg() {
   if (!name || !ph || !pin) { alert('Lengkapi data daftar!'); return; }
   if (pin.length !== 6 || isNaN(pin)) { alert('PIN harus 6 digit angka!'); return; }
   try { await pullFromCloud(true); } catch(e) {}
+  let ok = false;
+  try { ok = await rpcWmd('daftar_pelanggan', { p_phone:ph, p_pin:pin, p_name:name, p_address:addr }); }
+  catch(e) { alert('⚠️ Pendaftaran gagal. Cek internet lalu coba lagi.'); return; }
+  if (!ok) { alert('Nomor WA sudah terdaftar!'); return; }
   const u = loadUsers();
-  if (u[ph]) { alert('Nomor WA sudah terdaftar!'); return; }
   window._regBusy = true; window._newPhone = ph;
   u[ph] = {
-    name, phone:ph, pin:String(pin), address:addr,
+    name, phone:ph, address:addr,
     cbBalance:0, savingBalance:0,
     monthSpend:0, monthEarned:0, totalSpend:0,
     txHistory:[], wdHistory:[], tfHistory:[], svHistory:[], pawnItems:[]
@@ -1413,7 +1423,7 @@ async function supaUpsert(table, rows, onConflict) {
 
 async function supaSelectAll(table) {
   try {
-    var r = await fetch(SUPA_URL+'/rest/v1/'+table+'?select=*', { headers: supaHeaders() });
+    var r = await fetch(SUPA_URL+'/rest/v1/'+table+'?select='+(table==='customers'?'phone,name,address,cb_balance,saving_balance,month_spend,month_earned,total_spend,data':'*'), { headers: supaHeaders() });
     if (!r.ok) return [];
     return await r.json();
   } catch(e) { return []; }
@@ -1451,9 +1461,9 @@ async function pushToCloud() {
   try {
     var users = JSON.parse(localStorage.getItem('wmd_users_v2')||'{}');
     var custRows = Object.keys(users).filter(function(ph){ return ph === (CU || window._newPhone); }).map(function(ph){
-      var u = users[ph];
+      var u = Object.assign({}, users[ph]); delete u.pin;
       return {
-        phone: ph, name:u.name||'', pin:String(u.pin||''), address:u.address||'',
+        phone: ph, name:u.name||'', address:u.address||'',
         cb_balance:u.cbBalance||0, saving_balance:u.savingBalance||0,
         month_spend:u.monthSpend||0, month_earned:u.monthEarned||0, total_spend:u.totalSpend||0,
         data: u
@@ -1559,12 +1569,13 @@ async function pullFromCloud(silent) {
       var usersObj = {};
       custs.forEach(function(c){
         usersObj[c.phone] = c.data || {
-          name:c.name, phone:c.phone, pin:c.pin, address:c.address,
+          name:c.name, phone:c.phone, address:c.address,
           cbBalance:c.cb_balance, savingBalance:c.saving_balance,
           monthSpend:c.month_spend, monthEarned:c.month_earned, totalSpend:c.total_spend,
           txHistory:[], wdHistory:[], tfHistory:[], svHistory:[], pawnItems:[]
         };
       });
+      Object.keys(usersObj).forEach(function(k){ delete usersObj[k].pin; });
       localStorage.setItem('wmd_users_v2', JSON.stringify(usersObj));
       if (CU && !usersObj[CU]) { CU = null; cart = {}; closeModal(); document.getElementById('authWrap').style.display='flex'; document.getElementById('mainApp').style.display='none'; alert('Akun ini sudah dihapus oleh admin.'); return false; }
     }
@@ -1609,6 +1620,6 @@ async function initCloudSync() {
 }
 
 </script>
-<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V13-PROMO</div>
+<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V14-PIN</div>
 </body>
 </html>

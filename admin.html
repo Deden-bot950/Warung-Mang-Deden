@@ -122,10 +122,9 @@ tr:hover td{background:#fafffe;}
     <div class="l-ico">🏪</div>
     <h1>Admin Panel</h1>
     <p>Warung Mang Deden</p>
-    <input class="lin" id="lu" type="text" placeholder="Username">
+    <input class="lin" id="lu" type="email" placeholder="Email admin">
     <input class="lin" id="lp" type="password" placeholder="Password">
     <button class="lbtn" onclick="doLogin()">🔐 Masuk</button>
-    <p class="lhint">Login: mang_deden / admin123</p>
   </div>
 </div>
 
@@ -908,15 +907,21 @@ function bdgCls(s){return{baru:'bdg-blue',proses:'bdg-gold',selesai:'bdg-green',
 function slabel(s){return{baru:'Baru',proses:'Proses',selesai:'Selesai',ditolak:'Ditolak',review:'Review',approved:'Disetujui',rejected:'Ditolak'}[s]||s;}
 function noData(cols){return '<tr><td colspan="'+cols+'" style="text-align:center;color:var(--gray);padding:20px;">Tidak ada data</td></tr>';}
 
-function doLogin(){
-  if(document.getElementById('lu').value==='mang_deden'&&document.getElementById('lp').value==='admin123'){
-    document.getElementById('loginWrap').style.display='none';
-    document.getElementById('appWrap').style.display='block';
-    initApp();
-  }else{alert('❌ Username atau password salah!\nGunakan: mang_deden / admin123');}
+async function doLogin(){
+  var em=document.getElementById('lu').value.trim(),pw=document.getElementById('lp').value;
+  if(!em||!pw){alert('Isi email dan password.');return;}
+  try{
+    var r=await fetch(SUPA_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
+    var d=await r.json();
+    if(!r.ok||!d.user||(d.user.app_metadata||{}).role!=='admin'){alert('❌ Email atau password salah, atau akun bukan admin.');return;}
+  }catch(e){alert('❌ Tidak bisa terhubung. Cek internet.');return;}
+  document.getElementById('lp').value='';
+  document.getElementById('loginWrap').style.display='none';
+  document.getElementById('appWrap').style.display='block';
+  initApp();
 }
 function doLogout(){document.getElementById('loginWrap').style.display='flex';document.getElementById('appWrap').style.display='none';window.location.href='index.html';}
-document.addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&document.getElementById('loginWrap').style.display!=='none')doLogin();});
 
 
 // ═══ KELOLA KATEGORI ═══
@@ -1347,15 +1352,21 @@ function bdgCls(s){return{baru:'bdg-blue',proses:'bdg-gold',selesai:'bdg-green',
 function slabel(s){return{baru:'Baru',proses:'Proses',selesai:'Selesai',ditolak:'Ditolak',review:'Review',approved:'Disetujui',rejected:'Ditolak'}[s]||s;}
 function noData(cols){return '<tr><td colspan="'+cols+'" style="text-align:center;color:var(--gray);padding:20px;">Tidak ada data</td></tr>';}
 
-function doLogin(){
-  if(document.getElementById('lu').value==='mang_deden'&&document.getElementById('lp').value==='admin123'){
-    document.getElementById('loginWrap').style.display='none';
-    document.getElementById('appWrap').style.display='block';
-    initApp();
-  }else{alert('❌ Username atau password salah!\nGunakan: mang_deden / admin123');}
+async function doLogin(){
+  var em=document.getElementById('lu').value.trim(),pw=document.getElementById('lp').value;
+  if(!em||!pw){alert('Isi email dan password.');return;}
+  try{
+    var r=await fetch(SUPA_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
+    var d=await r.json();
+    if(!r.ok||!d.user||(d.user.app_metadata||{}).role!=='admin'){alert('❌ Email atau password salah, atau akun bukan admin.');return;}
+  }catch(e){alert('❌ Tidak bisa terhubung. Cek internet.');return;}
+  document.getElementById('lp').value='';
+  document.getElementById('loginWrap').style.display='none';
+  document.getElementById('appWrap').style.display='block';
+  initApp();
 }
 function doLogout(){document.getElementById('loginWrap').style.display='flex';document.getElementById('appWrap').style.display='none';window.location.href='index.html';}
-document.addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&document.getElementById('loginWrap').style.display!=='none')doLogin();});
 
 function initApp(){
   syncData();

@@ -149,12 +149,11 @@ tr:hover td{background:#fafffe;}
       <div class="sb-lbl">Dompet &amp; Layanan</div>
       <div class="sbi" onclick="goPage('wallets',this)"><span class="sbi-ico">💰</span>Dompet Pelanggan</div>
       <div class="sbi" onclick="goPage('pelanggan',this)"><span class="sbi-ico">👥</span>Data Pelanggan</div>
-      <div class="sbi" onclick="goPage('pelanggan',this)"><span class="sbi-ico">👥</span>Data Pelanggan</div>
       <div class="sbi" onclick="goPage('cashback',this)"><span class="sbi-ico">⭐</span>Kendalikan Cashback</div>
       <div class="sbi" onclick="goPage('withdrawals',this)"><span class="sbi-ico">💸</span>Pengajuan Tarik <span class="sbadge gold" id="wdBadge">0</span></div>
       <div class="sbi" onclick="goPage('savings',this)"><span class="sbi-ico">🏦</span>Tabungan</div>
       <div class="sbi" onclick="goPage('transfers',this)"><span class="sbi-ico">↗️</span>Transfer <span class="sbadge blue" id="tfBadge">0</span></div>
-      <div class="sbi" onclick="goPage('pawn',this)"><span class="sbi-ico">🏷️</span>Jual Barang <span class="sbadge orange" id="pawnBadge">0</span></div>
+      <div class="sbi" onclick="goPage('pawn',this)"><span class="sbi-ico">🏷️</span>Titip Jual <span class="sbadge orange" id="pawnBadge">0</span></div>
     </div>
     <div class="sb-grp">
       <div class="sb-lbl">Keuangan</div>
@@ -181,7 +180,7 @@ tr:hover td{background:#fafffe;}
           <div class="stat-card"><div class="stat-val" id="s-cbTotal" style="color:var(--gold)">Rp 0</div><div class="stat-lbl">⭐ Total Cashback</div></div>
           <div class="stat-card"><div class="stat-val" id="s-saveTotal" style="color:var(--blue)">Rp 0</div><div class="stat-lbl">🏦 Total Tabungan</div></div>
           <div class="stat-card"><div class="stat-val" id="s-tfPend" style="color:var(--purple)">0</div><div class="stat-lbl">↗️ Transfer Pending</div></div>
-          <div class="stat-card"><div class="stat-val" id="s-pawnPend" style="color:var(--orange)">0</div><div class="stat-lbl">🏷️ Jual Barang Pending</div></div>
+          <div class="stat-card"><div class="stat-val" id="s-pawnPend" style="color:var(--orange)">0</div><div class="stat-lbl">🏷️ Titip Jual Pending</div></div>
         </div>
         <div class="grid2">
           <div>
@@ -200,7 +199,7 @@ tr:hover td{background:#fafffe;}
               <div id="dashWdList" style="padding:10px 16px;"></div>
             </div>
             <div class="card">
-              <div class="c-hdr"><span class="c-title">🏷️ Jual Barang Pending</span><button class="btn btn-out btn-sm" onclick="goPage('pawn',null)">Lihat →</button></div>
+              <div class="c-hdr"><span class="c-title">🏷️ Titip Jual Pending</span><button class="btn btn-out btn-sm" onclick="goPage('pawn',null)">Lihat →</button></div>
               <div id="dashPawnList" style="padding:10px 16px;"></div>
             </div>
             <div class="card">
@@ -315,7 +314,7 @@ tr:hover td{background:#fafffe;}
           <div id="pelangganStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);"></div>
           <div class="tbl-wrap">
             <table>
-              <thead><tr><th>#</th><th>Nama</th><th>No. WA</th><th>Alamat</th><th>💰 Cashback</th><th>🏦 Tabungan</th><th>Total Belanja</th><th>Gadai/Titip</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>#</th><th>Nama</th><th>No. WA</th><th>Alamat</th><th>💰 Cashback</th><th>🏦 Tabungan</th><th>Total Belanja</th><th>Titip Jual</th><th>Aksi</th></tr></thead>
               <tbody id="pelangganList"></tbody>
             </table>
           </div>
@@ -421,8 +420,8 @@ tr:hover td{background:#fafffe;}
           </div>
           <div class="c-body">
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
-              <div class="fr"><label>% Jasa Gadai</label>
-                <input class="fi" type="number" id="jasaGadaiInput" value="5" min="0" max="100" step="0.5">
+              <div class="fr"><label style="display:none">% Jasa Gadai</label>
+                <input class="fi" type="number" id="jasaGadaiInput" style="display:none" value="5" min="0" max="100" step="0.5">
                 <p style="font-size:10px;color:var(--gray);margin-top:3px;">Dipotong dari pinjaman</p>
               </div>
               <div class="fr"><label>% Jasa Titip Jual</label>
@@ -1616,6 +1615,27 @@ function broadcastCb(){var s=loadS();window.open('https://wa.me/6285371526068?te
 
 function cbForUser(ph){loadCbSel();var el=document.getElementById('cbCustSel');if(el){for(var i=0;i<el.options.length;i++){if(el.options[i].value===ph){el.selectedIndex=i;break;}}}document.getElementById('cbModal').classList.add('on');}
 function waUser(ph){window.open('https://wa.me/62'+ph.replace(/^0/,''));}
+async function hapusPelanggan(ph){
+  var u=loadU(),c=u[ph];if(!c)return;
+  if(!confirm('HAPUS PERMANEN '+c.name+' ('+ph+')?\nCashback '+fmt(c.cbBalance)+', tabungan '+fmt(c.savingBalance)+' dan titipannya ikut terhapus.'))return;
+  clearTimeout(_pushTimer);
+  try{
+    var h={headers:supaHeaders({'Prefer':'return=representation'}),method:'DELETE'};
+    var q='?phone=eq.'+encodeURIComponent(ph);
+    var rp=await fetch(SUPA_URL+'/rest/v1/pawns'+q,h);
+    var r=await fetch(SUPA_URL+'/rest/v1/customers'+q,h);
+    var rows=r.ok?await r.json():null;
+    if(!rows||!rows.length){alert('❌ Gagal menghapus di server'+(r.ok?' (izin DELETE Supabase belum aktif).':': HTTP '+r.status+' '+(await r.text()).slice(0,200)));return;}
+  }catch(e){alert('❌ Gagal, cek koneksi.');return;}
+  delete u[ph];localStorage.setItem(STOR,JSON.stringify(u));
+  localStorage.setItem('wmd_pawn_v1',JSON.stringify(loadPawns().filter(function(p){return p.phone!==ph;})));
+  renderPelanggan();renderWallets();alert('✅ Pelanggan dihapus.');
+}
+function hapusDompet(ph){
+  var u=loadU(),c=u[ph];if(!c)return;
+  if(!confirm('Kosongkan dompet cashback '+c.name+' ('+fmt(c.cbBalance)+')?'))return;
+  c.cbBalance=0;saveU(u);renderWallets();
+}
 function renderPelanggan(search){
   syncData();
   var allU=loadU(),users=Object.values(allU);
@@ -1645,6 +1665,7 @@ function renderPelanggan(search){
       '<td style="display:flex;gap:4px">'+
         '<button class="btn btn-out btn-xs" onclick="waUser(\''+u.phone+'\')">💬</button>'+
         '<button class="btn btn-g btn-xs" onclick="cbForUser(\''+u.phone+'\')">➕CB</button>'+
+        '<button class="btn btn-out btn-xs" onclick="hapusPelanggan(\''+u.phone+'\')">🗑️</button>'+
       '</td>'+
     '</tr>';
   }).join('');
@@ -1723,7 +1744,7 @@ function showCloudResult(type, msg){
   el.style.whiteSpace = 'pre-line';
   el.textContent = msg;
 }
-function renderWallets(){var allU=Object.values(loadU());document.getElementById('walletList').innerHTML=allU.length?allU.map(function(c){return '<tr><td><strong>'+c.name+'</strong></td><td>'+c.phone+'</td><td style="font-weight:700;color:var(--gold)">'+fmt(c.cbBalance||0)+'</td><td style="font-weight:700;color:var(--blue)">'+fmt(c.savingBalance||0)+'</td><td>'+fmt(c.monthSpend||0)+'</td><td><button class="btn btn-out btn-xs" onclick="window.open(\'https://wa.me/62\'+\''+c.phone+'\'.replace(/^0/,\'\'))">💬 WA</button></td></tr>';}).join(''):noData(6);}
+function renderWallets(){var allU=Object.values(loadU());document.getElementById('walletList').innerHTML=allU.length?allU.map(function(c){return '<tr><td><strong>'+c.name+'</strong></td><td>'+c.phone+'</td><td style="font-weight:700;color:var(--gold)">'+fmt(c.cbBalance||0)+'</td><td style="font-weight:700;color:var(--blue)">'+fmt(c.savingBalance||0)+'</td><td>'+fmt(c.monthSpend||0)+'</td><td><button class="btn btn-out btn-xs" onclick="window.open(\'https://wa.me/62\'+\''+c.phone+'\'.replace(/^0/,\'\'))">💬 WA</button> <button class="btn btn-out btn-xs" onclick="hapusDompet(\''+c.phone+'\')">🗑️ Dompet</button></td></tr>';}).join(''):noData(6);}
 function loadCbSel(){var allU=Object.values(loadU());document.getElementById('cbCustSel').innerHTML=allU.length?allU.map(function(c){return '<option value="'+c.phone+'">'+c.name+' ('+c.phone+')</option>';}).join(''):'<option>Belum ada pelanggan</option>';}
 function openCbModal(){loadCbSel();document.getElementById('cbManualAmt').value='';document.getElementById('cbManualNote').value='';document.getElementById('cbModal').classList.add('on');}
 function saveManualCb(){var phone=document.getElementById('cbCustSel').value;var target=document.getElementById('cbTarget').value;var amt=parseInt(document.getElementById('cbManualAmt').value)||0;if(!phone||amt<=0){alert('Pilih pelanggan dan masukkan jumlah!');return;}var users=loadU();if(users[phone]){if(target==='cb')users[phone].cbBalance=(users[phone].cbBalance||0)+amt;else users[phone].savingBalance=(users[phone].savingBalance||0)+amt;saveU(users);alert('✅ Berhasil menambah '+fmt(amt)+' ke '+(target==='cb'?'dompet cashback':'tabungan')+' '+users[phone].name);document.getElementById('cbModal').classList.remove('on');renderWallets();refreshDash();}else alert('Pelanggan tidak ditemukan!');}
@@ -1750,7 +1771,7 @@ function saveJasaSetting(){
   s.jasaTitip=parseFloat(document.getElementById('jasaTitipInput').value)||10;
   s.jasaSimpan=parseFloat(document.getElementById('jasaSimpanInput').value)||2;
   saveS(s);
-  alert('✅ Setting jasa disimpan! Gadai:'+s.jasaGadai+'% | Titip:'+s.jasaTitip+'% | Simpan:'+s.jasaSimpan+'%/bln');
+  alert('✅ Setting jasa disimpan! Titip:'+s.jasaTitip+'% | Simpan:'+s.jasaSimpan+'%/bln');
 }
 function loadJasaSetting(){
   var s=loadS();

@@ -283,6 +283,21 @@ const W_PRODS = 'wmd_products_v2';
 const W_SETS  = 'wmd_settings_v2';
 const TF_FEE = 2500;
 
+// ═══ BANNER PROMO — ubah teks di sini ═══
+const PROMOS = [
+  { t:'💰 Belanja Dapat Cashback!', d:'Tiap produk punya cashback. Kumpulkan lalu pakai belanja lagi.', go:() => goPage('wallet') },
+  { t:'🏦 Cashback Bisa Ditabung', d:'Pindahkan cashback ke tabungan kapan saja.', go:() => openMove() },
+  { t:'🏪 Titip Jual Barang', d:'Barang tidak terpakai? Titipkan di Warung Mang Deden.', go:() => openPawn() }
+];
+let promoIdx = 0;
+function showPromo() {
+  const el = document.getElementById('homeBanner'); if (!el) return;
+  const p = PROMOS[promoIdx % PROMOS.length];
+  el.innerHTML = `<span class="badge">PROMO</span><h2>${p.t}</h2><p>${p.d}</p>`;
+  el.onclick = p.go;
+}
+setInterval(() => { promoIdx++; showPromo(); }, 4000);
+
 let CU = null;
 let cart = {};
 let curCat = 'semua';
@@ -291,7 +306,7 @@ let selPayMethod = 'dana';
 let selShipMethod = 'pickup';
 let selWdMethod = 'dana';
 let selTfMethod = 'bca';
-let selPawType = 'gadai';
+let selPawType = 'jual';
 let histTab = 'all';
 
 const fmt = n => 'Rp ' + Math.round(Math.abs(n||0)).toLocaleString('id-ID');
@@ -342,23 +357,7 @@ const getU = () => loadUsers()[CU];
 const updU = fn => { const u = loadUsers(); if (u[CU]) { fn(u[CU]); saveUsers(u); } };
 const cbRate = u => { const s = loadSets(); if (!s.cbEnabled) return 0; return s.cbRate/100 + ((u?.monthSpend||0) >= s.cbThresh ? s.cbBonus/100 : 0); };
 
-(function seedDemo() {
-  const u = loadUsers();
-  if (!u['081234567890']) {
-    u['081234567890'] = {
-      name: 'Ibu Sari', phone: '081234567890', pin: '123456',
-      address: 'Jl. Melati No.5 RT03',
-      cbBalance: 47500, savingBalance: 100000,
-      monthSpend: 350000, monthEarned: 17500, totalSpend: 1250000,
-      txHistory: [
-        { id:'MD001', type:'order', date:today(), desc:'Belanja sembako', amount:-163000 },
-        { id:'CB001', type:'cb',    date:today(), desc:'Cashback belanja', amount:+8150 },
-      ],
-      wdHistory: [], tfHistory: [], svHistory: [], pawnItems: []
-    };
-    saveUsers(u);
-  }
-})();
+
 
 function aTab(t, el) {
   document.querySelectorAll('#authWrap .tab').forEach(x => x.classList.remove('on'));
@@ -406,7 +405,7 @@ async function doLogin() {
   const pin = String(document.getElementById('lPin').value);
   if (!ph || !pin) { alert('Isi nomor WA dan PIN!'); return; }
   let u = loadUsers();
-  if (!(u[ph] && String(u[ph].pin) === pin)) { try { await pullFromCloud(true); } catch(e) {} u = loadUsers(); }
+  try { await pullFromCloud(true); } catch(e) {} u = loadUsers();
   if (u[ph] && String(u[ph].pin) === pin) {
     CU = ph;
     enterApp();
@@ -425,7 +424,7 @@ async function doReg() {
   try { await pullFromCloud(true); } catch(e) {}
   const u = loadUsers();
   if (u[ph]) { alert('Nomor WA sudah terdaftar!'); return; }
-  window._regBusy = true;
+  window._regBusy = true; window._newPhone = ph;
   u[ph] = {
     name, phone:ph, pin:String(pin), address:addr,
     cbBalance:0, savingBalance:0,
@@ -507,11 +506,7 @@ function renderHome() {
 }
   
   document.getElementById('mPage').innerHTML = `
-    <div class="banner" id="homeBanner">
-      <span class="badge">PROMO HARI INI</span>
-      <h2 id="bannerTitle">💰 Belanja Dapat Cashback!</h2>
-      <p id="bannerDesc">Setiap produk punya cashback berbeda. Lihat total cashback Anda saat belanja.</p>
-    </div>
+    <div class="banner" id="homeBanner" style="cursor:pointer;"></div>
     <div class="cb-widget" id="cbWidget" style="display:none;"></div>
     <div id="etalaseSection"></div>
     <div class="qs-section">
@@ -531,7 +526,7 @@ function renderHome() {
         </div>
         <div class="qs-i" data-c="4" onclick="openPawn()">
           <div class="ico-wrap">🏷️</div>
-          <div class="qs-lbl">Jual Barang</div>
+          <div class="qs-lbl">Titip Jual</div>
         </div>
         <div class="qs-i" data-c="5" onclick="openPpob()">
           <div class="ico-wrap">📱</div>
@@ -577,21 +572,11 @@ function renderHome() {
   } else if (etEl) {
     etEl.innerHTML = '';
   }
-  // Update banner dari settings
-  const _s = loadSets();
-  const _bt = document.getElementById('bannerTitle');
-  const _bd = document.getElementById('bannerDesc');
-  if (_bt && _s.cbEnabled) {
-    _bt.textContent = '💰 Belanja Dapat Cashback!';
-    _bd.textContent = 'Tiap produk punya cashback berbeda. Total cashback tampil di bawah saat Anda berbelanja.';
-  } else if (_bt) {
-    _bt.textContent = '🛒 Selamat Berbelanja!';
-    _bd.textContent = 'Produk segar & lengkap setiap hari di Warung Mang Deden.';
-  }
+  showPromo();
 }
 // Daftar kategori: PPOB disembunyikan, Rokok jadi grup khusus di barisan paling akhir
 function _catList(base) {
-  const l = base.filter(c => c!=='PPOB' && c!=='Rokok');
+  const l = base.filter(c => c!=='PPOB' && c!=='Pulsa & Token' && c!=='Rokok');
   try { if (loadProds().some(p => p.cat==='Rokok' && p.active)) l.push('Rokok'); } catch(e) {}
   return ['semua', ...l];
 }
@@ -665,7 +650,7 @@ function renderCbWidget() {
   el.style.display = 'block';
 }
 function renderProds() {
-  const prods = loadProds().filter(p => p.active && p.cat!=='PPOB' && (curCat==='semua' ? p.cat!=='Rokok' : p.cat===curCat));
+  const prods = loadProds().filter(p => p.active && p.cat!=='PPOB' && p.cat!=='Pulsa & Token' && (curCat==='semua' ? p.cat!=='Rokok' : p.cat===curCat));
   document.getElementById('prodGrid').innerHTML = prods.length ? prods.map(p => {
     const qty = cart[p.id]?.qty || 0;
     const outStock = p.stock !== 999 && p.stock <= 0;
@@ -717,12 +702,13 @@ function renderWallet() {
       <div class="sub">Belanja bulan ini: ${fmt(u.monthSpend||0)}</div>
       <div class="wallet-actions">
         <button class="wa-btn" onclick="openWithdraw()"><span>💸</span>Tarik</button>
-        <button class="wa-btn" onclick="openSaving()"><span>🏦</span>Nabung</button>
+        <button class="wa-btn" onclick="openMove()"><span>🏦</span>Ke Tabungan</button>
         <button class="wa-btn" onclick="openTransfer()"><span>↗️</span>Transfer</button>
-        <button class="wa-btn" onclick="openPawn()"><span>🏷️</span>Jual</button>
+        <button class="wa-btn" onclick="openPawn()"><span>🏪</span>Titip Jual</button>
         <button class="wa-btn" onclick="openPpob()"><span>📱</span>Pulsa</button>
       </div>
     </div>
+    <button class="btn-prim" style="margin-bottom:12px;" onclick="shopWithCb()">🛒 Belanja dengan Cashback</button>
     <div class="saving-card">
       <h3>🏦 Tabungan Saya</h3>
       <div class="bal">${fmt(u.savingBalance||0)}</div>
@@ -732,8 +718,8 @@ function renderWallet() {
       </div>
     </div>
     <div class="card">
-      <div class="card-t">🏷️ Jual Barang Saya</div>
-      ${(u.pawnItems||[]).length === 0 ? '<div class="empty"><span>📦</span>Belum ada barang yang dijual<br><button class="btn-prim" style="margin-top:10px;max-width:220px;" onclick="openPawn()">+ Ajukan Sekarang</button></div>' :
+      <div class="card-t">🏪 Titip Jual Barang Saya</div>
+      ${(u.pawnItems||[]).length === 0 ? '<div class="empty"><span>📦</span>Belum ada barang titipan<br><button class="btn-prim" style="margin-top:10px;max-width:220px;" onclick="openPawn()">+ Ajukan Sekarang</button></div>' :
         (u.pawnItems||[]).map(p => `
           <div class="pawn-item ${p.status}">
             <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;">
@@ -796,22 +782,19 @@ function renderCart() {
       `}).join('')}
     </div>
     <div class="card">
-      <div class="toggle-row">
+      <div class="card-t">💳 Metode Pembayaran</div>
+      <div class="toggle-row" style="margin-bottom:10px;">
         <div>
-          <div style="font-size:13px;font-weight:700;">💰 Bayar pakai Cashback</div>
+          <div style="font-size:13px;font-weight:700;">💰 Bayar dari Dompet Cashback</div>
           <div style="font-size:11px;color:var(--gray);margin-top:2px;">Saldo: ${fmt(u.cbBalance||0)}</div>
         </div>
         <label class="tg"><input type="checkbox" ${useWalletPay?'checked':''} onchange="toggleWalPay(this.checked)"><span class="tg-sl"></span></label>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-t">💳 Metode Pembayaran</div>
+      ${toPay<=0 ? '<div style="font-size:12px;color:var(--g1);font-weight:700;">✅ Lunas penuh dari cashback</div>' : `
+      ${walMax>0?`<div style="font-size:12px;margin-bottom:8px;">Sisa <b>${fmt(toPay)}</b> dibayar lewat:</div>`:''}
       <div class="pay-grid">
-        <div class="pay-opt on" data-pay="dana" onclick="selPay('dana',this)">💙 DANA</div>
-        <div class="pay-opt" data-pay="shopeepay" onclick="selPay('shopeepay',this)">🛒 ShopeePay</div>
-        <div class="pay-opt" data-pay="bca" onclick="selPay('bca',this)">🏦 BCA</div>
-        <div class="pay-opt" data-pay="cash" onclick="selPay('cash',this)">💵 Tunai</div>
-      </div>
+        ${[['dana','💙 DANA'],['shopeepay','🛒 ShopeePay'],['bca','🏦 BCA'],['cash','💵 Tunai']].map(m=>`<div class="pay-opt ${selPayMethod===m[0]?'on':''}" data-pay="${m[0]}" onclick="selPay('${m[0]}',this)">${m[1]}</div>`).join('')}
+      </div>`}
     </div>
     <div class="card">
       <div class="card-t">🚚 Metode Pengiriman</div>
@@ -857,7 +840,7 @@ function checkout() {
   const payFraction = subtotal > 0 ? toPay / subtotal : 1;
   const cb = s.cbEnabled ? items.reduce((a,i) => a + calcItemCb(i, payFraction), 0) : 0;
   const ordId = oid();
-  const payNames = {dana:'DANA',shopeepay:'ShopeePay',bca:'Transfer BCA',cash:'Tunai (COD)'};
+  const payName = toPay<=0 ? 'Dompet Cashback' : ({dana:'DANA',shopeepay:'ShopeePay',bca:'Transfer BCA',cash:'Tunai (COD)'})[selPayMethod] + (walMax>0?' + Dompet Cashback':'');
 
   updU(uu => {
     if (walMax > 0) uu.cbBalance = Math.max(0, (uu.cbBalance||0) - walMax);
@@ -884,7 +867,7 @@ function checkout() {
     const iCbVal = s.cbEnabled ? Math.round((i.cbRp||0) * i.qty * payFraction) : 0;
     msg += `• ${i.name} ×${i.qty} = ${fmt(i.price*i.qty)}${iCbVal>0?' (+CB '+fmt(iCbVal)+')':''}\n`;
   });
-  msg += `\n💵 Total: ${fmt(toPay)}\n💳 Metode: ${payNames[selPayMethod]}\n`;
+  msg += `\n💵 Total: ${fmt(toPay)}\n💳 Metode: ${payName}\n`;
   if (cb > 0) msg += `🎁 Cashback: +${fmt(cb)}${walMax>0?' (dari bagian tunai)':''}\n`;
   if (walMax > 0) msg += `💳 Potong Dompet: ${fmt(walMax)}\n`;
   const shipNames = {'pickup':'Ambil Sendiri','cod':'Antar COD','ojol':'Ojek Online','ekspedisi':'Ekspedisi'};
@@ -905,7 +888,7 @@ function checkout() {
       walPay: walMax,
       total: toPay,
       cb: cb,
-      pay: payNames[selPayMethod],
+      pay: payName,
       status: 'baru',
       date: today(),
       ts: Date.now()
@@ -1043,6 +1026,16 @@ function doWithdraw(isFull) {
   goPage('wallet');
 }
 
+function shopWithCb() {
+  if ((getU().cbBalance||0) <= 0) { alert('Saldo cashback masih kosong.'); return; }
+  useWalletPay = true; goPage('home');
+  alert('💰 Pilih barang, lalu buka Keranjang. Pembayaran otomatis memakai cashback.');
+}
+function openMove() {
+  openSaving('in');
+  const bal = Math.floor(getU().cbBalance||0);
+  document.getElementById('svAmt').insertAdjacentHTML('afterend', `<button class="tab on" style="width:100%;margin-bottom:8px;" onclick="document.getElementById('svAmt').value=${bal}">Isi semua cashback (${fmt(bal)})</button>`);
+}
 function openSaving(mode) {
   const u = getU();
   const initMode = mode || 'in';
@@ -1076,7 +1069,7 @@ function doSaving() {
       uu.cbBalance = (uu.cbBalance||0) - amt;
       uu.savingBalance = (uu.savingBalance||0) + amt;
       if (!uu.svHistory) uu.svHistory = [];
-      uu.svHistory.unshift({ id:sid(), type:'setor', desc:'Setor ke tabungan', date:today(), amount:amt });
+      uu.svHistory.unshift({ id:sid(), type:'setor', desc:'Cashback dipindah ke tabungan', date:today(), amount:amt });
     });
     alert('✅ Berhasil menabung '+fmt(amt));
   } else {
@@ -1182,16 +1175,12 @@ function doTransfer() {
 }
 
 function openPawn() {
+  pawnPhotos = []; selPawType = 'jual';
   document.getElementById('modalBody').innerHTML = `
     <button class="m-close" onclick="closeModal()">✕</button>
-    <h3>🏷️ Jual Barang</h3>
-    <p style="font-size:12px;color:var(--gray);margin-bottom:10px;padding:8px;background:var(--soft);border-radius:8px;">Ajukan barang untuk digadai atau dititip jual. Admin akan menghubungi via WA.</p>
+    <h3>🏪 Titip Jual Barang</h3>
+    <p style="font-size:12px;color:var(--gray);margin-bottom:10px;padding:8px;background:var(--soft);border-radius:8px;">Ajukan barang untuk dititip jual. Admin akan menghubungi via WA.</p>
     <div id="pawnJasaInfo" style="font-size:12px;margin-bottom:12px;padding:10px;background:#fff8e1;border-radius:10px;border-left:3px solid var(--gold);"></div>
-    <label style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;">Jenis Pengajuan</label>
-    <div class="pay-grid" style="margin-bottom:12px;">
-      <div class="pay-opt on" data-pw="gadai" onclick="selPw('gadai',this)">🏷️ Gadai</div>
-      <div class="pay-opt" data-pw="jual" onclick="selPw('jual',this)">🏪 Titip Jual</div>
-    </div>
     <label style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;">Nama Barang</label>
     <input class="ain" id="pwItem" placeholder="Contoh: HP Samsung A32">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1218,7 +1207,7 @@ function openPawn() {
   // Load info jasa
   var _sj = loadSets();
   var _jiEl = document.getElementById('pawnJasaInfo');
-  if (_jiEl) _jiEl.innerHTML = '<strong>💰 Biaya Jasa:</strong><br>🏷️ Gadai: <b>'+(_sj.jasaGadai||5)+'%</b> dari pinjaman<br>🏪 Titip Jual: <b>'+(_sj.jasaTitip||10)+'%</b> dari harga + simpan <b>'+(_sj.jasaSimpan||2)+'%</b>/bulan';
+  if (_jiEl) _jiEl.innerHTML = '<strong>💰 Biaya Jasa:</strong><br>🏪 Titip Jual: <b>'+(_sj.jasaTitip||10)+'%</b> dari harga + simpan <b>'+(_sj.jasaSimpan||2)+'%</b>/bulan';
   document.getElementById('modal').classList.add('on');
 }
 function selPw(t, el) {
@@ -1326,11 +1315,11 @@ function renderGallery() {
   document.getElementById('mPage').innerHTML = `
     <div class="banner" style="padding:18px;">
       <h2>🖼️ Galeri Toko</h2>
-      <p>Barang titip jual & gadai dari pelanggan</p>
+      <p>Barang titip jual dari pelanggan</p>
     </div>
     ${pawnPhotos_flat.length === 0 && gallery.length === 0 ? `
       <div class="empty"><span>🖼️</span>Belum ada foto di galeri<br>
-      <p style="margin-top:6px;font-size:11px;">Foto otomatis muncul saat pelanggan mengajukan gadai/jual dengan foto</p></div>
+      <p style="margin-top:6px;font-size:11px;">Foto otomatis muncul saat pelanggan mengajukan titip jual dengan foto</p></div>
     ` : `
       <div style="columns:2;gap:10px;">
         ${[...gallery, ...pawnPhotos_flat].map(item => `
@@ -1461,7 +1450,7 @@ async function pushToCloud() {
   showSyncStatus('busy', 'Menyimpan...');
   try {
     var users = JSON.parse(localStorage.getItem('wmd_users_v2')||'{}');
-    var custRows = Object.keys(users).map(function(ph){
+    var custRows = Object.keys(users).filter(function(ph){ return ph === (CU || window._newPhone); }).map(function(ph){
       var u = users[ph];
       return {
         phone: ph, name:u.name||'', pin:String(u.pin||''), address:u.address||'',
@@ -1577,6 +1566,7 @@ async function pullFromCloud(silent) {
         };
       });
       localStorage.setItem('wmd_users_v2', JSON.stringify(usersObj));
+      if (CU && !usersObj[CU]) { CU = null; cart = {}; closeModal(); document.getElementById('authWrap').style.display='flex'; document.getElementById('mainApp').style.display='none'; alert('Akun ini sudah dihapus oleh admin.'); return false; }
     }
 
     if (prods.length) {
@@ -1619,6 +1609,6 @@ async function initCloudSync() {
 }
 
 </script>
-<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V12-ROKOK</div>
+<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V13-PROMO</div>
 </body>
 </html>

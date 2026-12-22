@@ -489,7 +489,7 @@ function updHdr() {
   try {
     const d = JSON.parse(localStorage.getItem('wmd_cats_v1')||'null');
     const base = d&&d.length ? d : ['Sembako','Minuman','Snack','ATK','Kebersihan','Kosmetik','Pulsa & Token','Jasa'];
-    return ['semua',...base.filter(c => c!=='PPOB')];
+    return _catList(base);
   } catch(e) {
     return ['semua','Sembako','Minuman','Snack','ATK','Kebersihan','Kosmetik','Pulsa & Token','Jasa'];
   }
@@ -500,7 +500,7 @@ function renderHome() {
   try {
     const d = JSON.parse(localStorage.getItem('wmd_cats_v1')||'null');
     const base = d&&d.length ? d : ['Sembako','Minuman','Snack','ATK','Kebersihan','Kosmetik','Pulsa & Token','Jasa'];
-    return ['semua',...base];
+    return _catList(base);
   } catch(e) {
     return ['semua','Sembako','Minuman','Snack','ATK','Kebersihan','Kosmetik','Pulsa & Token','Jasa'];
   }
@@ -541,7 +541,7 @@ function renderHome() {
     </div>
     <div class="qs-section-t" style="margin-top:18px;">🛒 Produk Tersedia</div>
     <div class="cat-bar">
-      ${cats.map(c => `<div class="cat-chip ${c===curCat?'on':''}" onclick="setCat('${c}')">${c==='semua'?'Semua':c}</div>`).join('')}
+      ${cats.map(c => `<div class="cat-chip ${c===curCat?'on':''}" onclick="setCat('${c}')">${c==='semua'?'Semua':(c==='Rokok'?'🚬 Rokok 21+':c)}</div>`).join('')}
     </div>
     <div class="prod-grid" id="prodGrid"></div>
   `;
@@ -589,7 +589,19 @@ function renderHome() {
     _bd.textContent = 'Produk segar & lengkap setiap hari di Warung Mang Deden.';
   }
 }
-function setCat(c) { curCat = c; renderHome(); }
+// Daftar kategori: PPOB disembunyikan, Rokok jadi grup khusus di barisan paling akhir
+function _catList(base) {
+  const l = base.filter(c => c!=='PPOB' && c!=='Rokok');
+  try { if (loadProds().some(p => p.cat==='Rokok' && p.active)) l.push('Rokok'); } catch(e) {}
+  return ['semua', ...l];
+}
+function setCat(c) {
+  if (c==='Rokok' && sessionStorage.getItem('wmd_age21')!=='1') {
+    if (!confirm('Produk rokok hanya untuk pembeli berusia 21 tahun ke atas.\n\nApakah Anda sudah berusia 21 tahun atau lebih?')) return;
+    try { sessionStorage.setItem('wmd_age21','1'); } catch(e) {}
+  }
+  curCat = c; renderHome();
+}
 
 function renderEtalase() {
   // Ambil dari shared pawn storage (lebih reliable setelah admin approve)
@@ -653,7 +665,7 @@ function renderCbWidget() {
   el.style.display = 'block';
 }
 function renderProds() {
-  const prods = loadProds().filter(p => p.active && p.cat!=='PPOB' && (curCat==='semua' || p.cat===curCat));
+  const prods = loadProds().filter(p => p.active && p.cat!=='PPOB' && (curCat==='semua' ? p.cat!=='Rokok' : p.cat===curCat));
   document.getElementById('prodGrid').innerHTML = prods.length ? prods.map(p => {
     const qty = cart[p.id]?.qty || 0;
     const outStock = p.stock !== 999 && p.stock <= 0;
@@ -663,7 +675,7 @@ function renderProds() {
         ${p.badge?`<span class="prod-badge ${badgeCls}">${p.badge}</span>`:''}
         <div class="prod-ico" style="padding:0;overflow:hidden;background:${p.cat==='Pulsa & Token'?'linear-gradient(135deg,#1a4d7a,#1a6fa4)':p.cat==='Jasa'?'linear-gradient(135deg,#4a3400,#a06000)':p.cat==='Kosmetik'?'linear-gradient(135deg,#6f1a5e,#b03090)':'var(--light)'};">
           ${p.img
-            ? `<img src="${p.img}" style="width:100%;height:110px;object-fit:cover;display:block;border-radius:13px;">`
+            ? `<img src="${p.img}" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML='<div style=&quot;font-size:48px;text-align:center;padding:18px 0;&quot;>${p.icon}</div>'" style="width:100%;height:110px;object-fit:cover;display:block;border-radius:13px;">`
             : (p.cat==='Pulsa & Token'||p.cat==='Jasa'||p.cat==='Kosmetik')
               ? `<div style="font-size:42px;text-align:center;padding:20px 0;">${p.icon}</div>`
               : `<div style="font-size:48px;text-align:center;padding:18px 0;">${p.icon}</div>`
@@ -1607,6 +1619,6 @@ async function initCloudSync() {
 }
 
 </script>
-<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V10-WA-MANUAL</div>
+<div style="position:fixed;bottom:2px;left:6px;font-size:9px;color:#888;opacity:.7;z-index:5;pointer-events:none;">versi V12-ROKOK</div>
 </body>
 </html>
